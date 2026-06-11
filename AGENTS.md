@@ -17,17 +17,18 @@
 **No test, lint, or typecheck scripts exist.**
 
 ## Dev workflow (without Docker)
-1. Start MySQL on port 3306
+1. Start MySQL via Docker (`docker compose up -d mysql`, port 3307) atau MySQL lokal port 3306
 2. `cp .env.example .env` — change `MYSQL_HOST` to `localhost`
 3. `cd backend && npm run dev`
 4. `cd frontend && npm run dev` — proxies `/api` and `/uploads` to `localhost:5000`
 
 ## Architecture notes
 - **Auth**: `Bearer <JWT>` header → `auth.js` finds user by `decoded.id` → sets `req.user`
+- **Login**: menggunakan **username** (bukan email)
 - **Roles**: semua user adalah `staff` dengan akses penuh (role system dihapus)
 - **Image upload**: Multer → `backend/uploads/items/`, max 2MB, only JPG/PNG/WEBP, required on create
 - **Serving uploads**: Express `static('/uploads')` on dev, Nginx proxy on Docker
-- **WhatsApp (Waha)**: sends to `admin.phone` (users table) via REST `POST /api/sendText` with `X-API-Key`
+- **WhatsApp (Waha)**: sends to all active users (users table) via REST `POST /api/sendText` with `X-API-Key`
 - **Notification scheduler**: starts on server boot, runs every 30 min, checks low stock + overdue loans. Deduplicates by checking last 24h
 - **Vite proxy**: dev server proxies `/api/*` and `/uploads/*` to backend at `localhost:5000`
 

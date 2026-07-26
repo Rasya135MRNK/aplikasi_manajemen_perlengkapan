@@ -5,13 +5,10 @@ const menuItems = [
   { label: 'Dashboard', path: '/', icon: '📊' },
   { label: 'Barang', path: '/items', icon: '📦' },
   { label: 'Kategori', path: '/categories', icon: '🏷️' },
-  { label: 'Check-in', path: '/checkin', icon: '📥' },
-  { label: 'Check-out', path: '/checkout', icon: '📤' },
   { label: 'Transaksi', path: '/transactions', icon: '📋' },
   { label: 'Peminjaman', path: '/loans', icon: '📝' },
   { label: 'Notifikasi', path: '/notifications', icon: '🔔' },
   { label: 'Laporan', path: '/reports', icon: '📈' },
-  { label: 'Pengguna', path: '/users', icon: '👥' },
 ]
 
 export default function Sidebar({ open, onClose }) {

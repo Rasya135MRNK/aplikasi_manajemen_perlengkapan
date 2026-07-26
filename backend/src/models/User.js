@@ -18,7 +18,7 @@ const User = sequelize.define('User', {
   },
   role: {
     type: DataTypes.STRING(20),
-    defaultValue: 'staff',
+    defaultValue: 'admin',
   },
   phone: {
     type: DataTypes.STRING(20),

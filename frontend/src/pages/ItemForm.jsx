@@ -8,7 +8,7 @@ export default function ItemForm() {
   const isEdit = Boolean(id)
 
   const [form, setForm] = useState({
-    name: '', sku: '', categoryId: '', description: '',
+    name: '', categoryId: '', description: '',
     stock: 0, minStock: 5, unit: 'pcs',
   })
   const [categories, setCategories] = useState([])
@@ -22,7 +22,7 @@ export default function ItemForm() {
       api.get(`/items/${id}`).then(({ data }) => {
         const item = data.item
         setForm({
-          name: item.name, sku: item.sku || '', categoryId: item.categoryId,
+          name: item.name, categoryId: item.categoryId,
           description: item.description || '', stock: item.stock, minStock: item.minStock, unit: item.unit,
         })
         if (item.image) {
@@ -96,22 +96,15 @@ export default function ItemForm() {
             className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">SKU</label>
-            <input name="sku" value={form.sku} onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Kategori *</label>
-            <select name="categoryId" value={form.categoryId} onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
-              <option value="">Pilih kategori</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Kategori *</label>
+          <select name="categoryId" value={form.categoryId} onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+            <option value="">Pilih kategori</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
         </div>
 
         <div>

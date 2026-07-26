@@ -1,13 +1,13 @@
 # Aplikasi Manajemen Perlengkapan
 
-Sistem manajemen inventaris barang berbasis web dengan fitur **check-in/check-out**, **peminjaman barang**, **notifikasi WhatsApp otomatis**, dan **unggah gambar barang**. Dibangun dengan arsitektur REST API yang dapat diakses dari desktop maupun mobile.
+Sistem manajemen inventaris barang berbasis web dengan fitur **peminjaman barang**, **notifikasi WhatsApp otomatis**, dan **unggah gambar barang**. Dibangun dengan arsitektur REST API yang dapat diakses dari desktop maupun mobile.
 
 ---
 
 ## Fitur & Penjelasan
 
-### Autentikasi & Manajemen Pengguna
-Sistem login berbasis **JWT (JSON Web Token)** menggunakan **username** . Semua pengguna memiliki akses penuh ke seluruh fitur aplikasi.
+### Autentikasi
+Sistem login berbasis **JWT (JSON Web Token)** menggunakan **username**. Semua pengguna adalah administrator dengan akses penuh ke seluruh fitur aplikasi.
 
 ### Manajemen Barang
 CRUD data barang lengkap dengan:
@@ -15,10 +15,6 @@ CRUD data barang lengkap dengan:
 - **Upload gambar** (wajib) &mdash; format JPG/PNG/WEBP, maksimal 2 MB
 - Stok minimal sebagai ambang batas notifikasi
 - Pencarian & filter data
-
-### Transaksi Barang
-- **Check-in** &mdash; mencatat barang masuk ke gudang
-- **Check-out** &mdash; mencatat barang keluar untuk pemakaian internal
 
 ### Peminjaman Barang
 Fitur peminjaman dan pengembalian:
@@ -79,7 +75,6 @@ Tampilan responsif menggunakan **Tailwind CSS** &mdash; optimal digunakan di des
 - **users** &mdash; data pengguna (login dengan username)
 - **categories** &mdash; kategori barang
 - **items** &mdash; master barang (nama, stok, stok minimal, gambar)
-- **transactions** &mdash; riwayat check-in / check-out
 - **loans** &mdash; data peminjaman & pengembalian
 - **notifications** &mdash; log notifikasi WhatsApp
 

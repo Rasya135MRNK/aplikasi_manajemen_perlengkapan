@@ -59,7 +59,7 @@ export default function Reports() {
 
   const tabs = [
     { key: 'stock', label: 'Stok Barang' },
-    { key: 'transactions', label: 'Transaksi' },
+    { key: 'transactions', label: 'Riwayat Peminjaman' },
     { key: 'loans', label: 'Peminjaman' },
   ]
 

@@ -54,9 +54,9 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl shadow-sm p-5">
-          <h2 className="font-semibold text-gray-800 mb-3">Transaksi Terbaru</h2>
+          <h2 className="font-semibold text-gray-800 mb-3">Riwayat Peminjaman Terbaru</h2>
           {data?.recentTransactions?.length === 0 ? (
-            <p className="text-gray-400 text-sm">Belum ada transaksi</p>
+            <p className="text-gray-400 text-sm">Belum ada peminjaman</p>
           ) : (
             <div className="space-y-2">
               {data?.recentTransactions?.map((t) => (

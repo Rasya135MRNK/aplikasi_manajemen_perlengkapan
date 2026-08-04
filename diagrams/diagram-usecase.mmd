@@ -1,0 +1,11 @@
+flowchart LR
+    A[Admin] --> U1[Kelola Barang]
+    A --> U2[Kelola Kategori]
+    A --> U3[Buat Peminjaman]
+    A --> U4[Proses Pengembalian]
+    A --> U5[Lihat Riwayat Peminjaman]
+    A --> U6[Lihat Laporan & Dashboard]
+    A --> U7[Tandai Notifikasi Dibaca]
+
+    System((Sistem)) --> S1[Mengirim Notifikasi WA: Stok Menipis]
+    System --> S2[Mengirim Notifikasi WA: Peminjaman Terlambat]

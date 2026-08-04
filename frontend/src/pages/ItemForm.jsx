@@ -44,8 +44,8 @@ export default function ItemForm() {
         alert('Format file harus JPG/PNG/WEBP')
         return
       }
-      if (file.size > 2 * 1024 * 1024) {
-        alert('File maksimal 2MB')
+      if (file.size > 20 * 1024 * 1024) {
+        alert('File maksimal 20MB')
         return
       }
       setImage(file)
@@ -141,12 +141,20 @@ export default function ItemForm() {
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Gambar {!isEdit && '* '}
-            <span className="text-gray-400 text-xs">(JPG/PNG/WEBP, max 2MB)</span>
+            <span className="text-gray-400 text-xs">(JPG/PNG/WEBP, max 20MB)</span>
           </label>
-          <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleImage}
-            className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4
-              file:rounded-lg file:border-0 file:text-sm file:font-medium
-              file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+          <div className="flex gap-3">
+            <label className="flex-1 flex items-center justify-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition">
+              <span className="text-2xl">📁</span>
+              <span className="text-sm text-gray-600">Pilih dari Galeri</span>
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleImage} className="hidden" />
+            </label>
+            <label className="flex-1 flex items-center justify-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition">
+              <span className="text-2xl">📷</span>
+              <span className="text-sm text-gray-600">Ambil dari Kamera</span>
+              <input type="file" accept="image/*" capture="environment" onChange={handleImage} className="hidden" />
+            </label>
+          </div>
           {preview && (
             <img src={preview} alt="Preview" className="mt-2 w-32 h-32 object-cover rounded-lg border" />
           )}

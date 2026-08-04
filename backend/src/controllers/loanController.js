@@ -1,4 +1,4 @@
-const { Loan, Item } = require('../models');
+const { Loan, Item, Transaction } = require('../models');
 const { Op } = require('sequelize');
 
 exports.index = async (req, res) => {
@@ -71,6 +71,14 @@ exports.create = async (req, res) => {
 
     await item.decrement('stock', { by: qty });
 
+    await Transaction.create({
+      itemId,
+      type: 'check_out',
+      quantity: qty,
+      userId: req.user.id,
+      notes: `Peminjaman oleh ${borrowerName}`,
+    });
+
     res.status(201).json({ loan });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -81,7 +89,7 @@ exports.returnItem = async (req, res) => {
   try {
     const loan = await Loan.findByPk(req.params.id);
     if (!loan) return res.status(404).json({ error: 'Loan not found' });
-    if (loan.status === 'returned') {
+    if (loan.status !== 'borrowed') {
       return res.status(400).json({ error: 'Item already returned' });
     }
 
@@ -95,6 +103,14 @@ exports.returnItem = async (req, res) => {
 
     const item = await Item.findByPk(loan.itemId);
     await item.increment('stock', { by: loan.quantity });
+
+    await Transaction.create({
+      itemId: loan.itemId,
+      type: 'check_in',
+      quantity: loan.quantity,
+      userId: req.user.id,
+      notes: `Pengembalian oleh ${loan.borrowerName}`,
+    });
 
     res.json({ loan });
   } catch (error) {

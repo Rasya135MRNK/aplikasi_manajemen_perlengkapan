@@ -5,8 +5,8 @@ const menuItems = [
   { label: 'Dashboard', path: '/', icon: '📊' },
   { label: 'Barang', path: '/items', icon: '📦' },
   { label: 'Kategori', path: '/categories', icon: '🏷️' },
-  { label: 'Transaksi', path: '/transactions', icon: '📋' },
   { label: 'Peminjaman', path: '/loans', icon: '📝' },
+  { label: 'Riwayat Peminjaman', path: '/transactions', icon: '📋' },
   { label: 'Notifikasi', path: '/notifications', icon: '🔔' },
   { label: 'Laporan', path: '/reports', icon: '📈' },
 ]

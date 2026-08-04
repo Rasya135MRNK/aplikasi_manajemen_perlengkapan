@@ -27,7 +27,7 @@ export default function Transactions() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-800">Riwayat Transaksi</h1>
+      <h1 className="text-2xl font-bold text-gray-800">Riwayat Peminjaman</h1>
 
       <div className="bg-white rounded-xl shadow-sm overflow-hidden">
         <table className="w-full text-sm">
@@ -44,7 +44,7 @@ export default function Transactions() {
             {loading ? (
               <tr><td colSpan={5} className="p-8 text-center text-gray-400">Memuat...</td></tr>
             ) : data.transactions?.length === 0 ? (
-              <tr><td colSpan={5} className="p-8 text-center text-gray-400">Belum ada transaksi</td></tr>
+              <tr><td colSpan={5} className="p-8 text-center text-gray-400">Belum ada peminjaman</td></tr>
             ) : data.transactions?.map((t) => {
               const typeInfo = getTypeLabel(t.type)
               return (

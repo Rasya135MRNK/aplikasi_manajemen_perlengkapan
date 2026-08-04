@@ -1,0 +1,67 @@
+erDiagram
+    USERS ||--o{ TRANSACTIONS : "melakukan"
+    CATEGORIES ||--o{ ITEMS : "memiliki"
+    ITEMS ||--o{ TRANSACTIONS : "tercatat"
+    ITEMS ||--o{ LOANS : "dipinjam"
+    ITEMS ||--o{ NOTIFICATIONS : "memunculkan"
+
+    USERS {
+        int id PK
+        string name
+        string username UK
+        string password
+        string role
+        string phone
+        boolean isActive
+    }
+
+    CATEGORIES {
+        int id PK
+        string name UK
+        text description
+    }
+
+    ITEMS {
+        int id PK
+        string name
+        string sku UK
+        int categoryId FK
+        text description
+        int stock
+        int minStock
+        string unit
+        string image
+    }
+
+    TRANSACTIONS {
+        int id PK
+        int itemId FK
+        enum type
+        int quantity
+        int userId FK
+        text notes
+    }
+
+    LOANS {
+        int id PK
+        int itemId FK
+        string borrowerName
+        string borrowerPhone
+        int quantity
+        date loanDate
+        date dueDate
+        date returnDate
+        enum status
+        text notes
+    }
+
+    NOTIFICATIONS {
+        int id PK
+        int itemId FK
+        enum type
+        text message
+        string recipient
+        datetime sentAt
+        boolean isRead
+        enum status
+    }

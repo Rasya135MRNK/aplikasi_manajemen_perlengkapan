@@ -1,0 +1,342 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[margin=2.5cm,top=3cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{1.2cm}
+
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Implementasi Arsitektur MySQL pada Sistem Pendataan Inventaris Perlengkapan Menggunakan Metode Benchmarking Sistem Manajemen Aset Existing}\\[1em]
+\large Muhammad Rasya Naufal Khadafi$^{1}$, Rajendra Arga$^{2}$, Baso Akbar$^{3}$, Fardan$^{4}$
+\end{center}
+
+\begin{center}
+\begin{tabular}{c}
+$^{1,2,3,4}$Teknik Informatika, Universitas Darussalam Gontor\\
+Email: 462025611050@student.unida.gontor.ac.id
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+
+\begin{center}
+\textbf{Abstrak}
+\end{center}
+\noindent
+Pengelolaan inventaris perlengkapan pada sebuah instansi atau unit operasional sering kali dihadapkan pada kendala pendataan yang tidak terstruktur, mulai dari pencatatan stok barang, pelacakan peminjaman, hingga pemantauan ketersediaan perlengkapan. Penggunaan aplikasi manajemen aset yang sudah ada (existing) seperti Snipe-IT, Odoo, atau Sortly kerap kali dinilai terlalu kompleks, memakan biaya tinggi, atau memiliki fitur berlebih (overkill) yang tidak sesuai dengan skala operasional menengah ke bawah. Penelitian ini bertujuan untuk merancang bangun sistem informasi manajemen inventaris kustom berbasis web yang dioptimalkan secara spesifik untuk kebutuhan pendataan perlengkapan instansi. Metode penelitian yang digunakan adalah pendekatan Software Development Life Cycle (SDLC) yang dikombinasikan dengan metode benchmarking (studi komparatif). Analisis perbandingan dilakukan terhadap fitur-fitur esensial dari Snipe-IT (check-in/check-out dan log aset), Odoo (logika pengadaan atau reordering), dan Sortly (antarmuka visual berbasis foto). Berdasarkan hasil analisis tersebut, dirancanglah sebuah arsitektur sistem baru dengan menggunakan basis data relasional MySQL. Hasil dari penelitian ini berupa sistem informasi yang lebih ringan, efektif, dan efisien. Sistem kustom yang dibangun mampu memberikan solusi pendataan yang lebih tepat sasaran untuk menyelesaikan masalah redundansi data dan kehilangan aset dibandingkan penggunaan sistem berskala besar (Enterprise Resource Planning) yang tidak dimodifikasi.
+
+\vspace{0.5em}
+\noindent\textbf{Kata Kunci:} Manajemen Inventaris, Perlengkapan, Benchmarking, MySQL, Perancangan Sistem.
+
+\vspace{1em}
+
+\begin{center}
+\textbf{Abstract}
+\end{center}
+\noindent
+Inventory management of equipment in an institution or operational unit often faces challenges with unstructured data logging, ranging from stock recording and loan tracking to monitoring equipment availability. The utilization of existing asset management applications such as Snipe-IT, Odoo, or Sortly is often considered too complex, expensive, or has excessive overkill features that are unsuitable for small-to-medium operational scales. This research aims to design and build a custom web-based inventory management information system specifically optimized for institutional equipment data management needs. The research methodology utilizes the Software Development Life Cycle (SDLC) approach combined with benchmarking (comparative study). A comparative analysis was conducted on the essential features of Snipe-IT (check-in/check-out and asset log), Odoo (procurement or reordering logic), and Sortly (photo-based visual interface). Based on the analysis results, a new system architecture was designed using the MySQL relational database. The result of this research is a more lightweight, effective, and efficient information system. The constructed custom system is capable of providing a more targeted data management solution to resolve data redundancy and asset loss issues compared to the use of unmodified large-scale Enterprise Resource Planning (ERP) systems.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} Inventory Management, Equipment, Benchmarking, MySQL, System Design
+
+\vspace{1.5em}
+
+\section*{PENDAHULUAN}
+\subsection*{1.1 Latar Belakang Masalah}
+Perkembangan teknologi informasi saat ini menuntut setiap sektor usaha untuk melakukan transformasi digital guna meningkatkan efisiensi operasional, tidak terkecuali pada pengelolaan perlengkapan dan operasional instansi [1]. Dalam ekosistem perkantoran maupun unit organisasi, pengelolaan inventaris memegang peranan krusial. Inventaris ini mencakup berbagai kategori, mulai dari barang habis pakai (alat tulis, perlengkapan operasional), barang elektronik (laptop, proyektor, kamera), hingga peralatan pendukung kegiatan yang dipinjamkan antar bagian.
+
+Pendataan yang masih dilakukan secara manual atau menggunakan alat pemroses lembar kerja sederhana sering kali menimbulkan berbagai permasalahan. Kesalahan input data (human error), redundansi data, hilangnya riwayat peminjaman, hingga ketidakjelasan status ketersediaan barang menjadi kendala utama yang menghambat produktivitas dan memicu kerugian finansial [2]. Oleh karena itu, dibutuhkan sebuah sistem informasi yang mampu melacak dan mengelola data aset secara real-time dan terintegrasi.
+
+\subsection*{1.2 Kesenjangan Penelitian (Research Gap) dan Tinjauan Sistem Eksisting}
+Saat ini telah terdapat berbagai platform manajemen aset dan inventaris berskala global yang dapat digunakan, seperti Snipe-IT, Odoo, dan Sortly [3]. Namun, implementasi sistem-sistem tersebut pada skala operasional menengah ke bawah sering kali dihadapkan pada kendala. Odoo, sebagai sistem Enterprise Resource Planning (ERP), dinilai memiliki fitur yang terlalu masif (overkill) dan memerlukan konfigurasi tingkat lanjut yang tidak sesuai dengan kebutuhan ringkas instansi. Di sisi lain, Snipe-IT sangat unggul dalam manajemen aset internal, namun kurang fleksibel untuk mengakomodasi alur peminjaman dan pengembalian perlengkapan yang bersifat sirkulasi cepat. Sementara itu, aplikasi seperti Sortly menawarkan antarmuka visual yang sangat baik, namun memiliki keterbatasan dalam penyesuaian relasi basis data yang mendalam tanpa biaya berlangganan yang tinggi.
+
+\subsection*{1.3 Solusi yang Diusulkan}
+Berdasarkan permasalahan dan kesenjangan tersebut, penelitian ini mengusulkan rancang bangun sistem informasi manajemen inventaris kustom berbasis web menggunakan arsitektur basis data relasional MySQL. Penelitian ini tidak hanya membangun sistem dari awal, melainkan menggunakan metode benchmarking (studi komparatif) terhadap fitur-fitur unggulan dari aplikasi eksisting (Snipe-IT, Odoo, dan Sortly). Pendekatan ini bertujuan untuk mengadopsi fungsionalitas esensial---seperti logika pengadaan (reordering) dari Odoo, ketepatan pelacakan peminjaman dari Snipe-IT, dan kemudahan visual dari Sortly---ke dalam satu arsitektur sistem baru yang lebih ringan, terfokus, dan dapat disesuaikan secara spesifik dengan alur kerja (SOP) instansi.
+
+\subsection*{1.4 Tujuan Penelitian}
+Tujuan dari penelitian ini adalah:
+\begin{itemize}
+\item Menganalisis perbandingan fitur dan arsitektur basis data dari platform manajemen inventaris yang sudah ada.
+\item Merancang arsitektur skema basis data MySQL yang mampu memisahkan entitas barang, kategori, peminjaman, transaksi, dan notifikasi secara efisien.
+\item Menghasilkan sistem informasi yang meminimalisir redundansi data dan mempercepat proses pendataan operasional.
+\end{itemize}
+
+\section*{TINJAUAN PUSTAKA}
+\subsection*{2.1 Penelitian Terdahulu}
+Penelitian ini merujuk pada beberapa studi terdahulu yang relevan sebagai bahan perbandingan dan landasan pengembangan sistem.
+
+\begin{itemize}
+\item Penelitian oleh A. Rahman, et al. pada tahun 2026 mengembangkan sistem informasi inventaris berbasis web untuk mengatasi pencatatan manual, yang terbukti meningkatkan efisiensi waktu pendataan hingga 40\% [1].
+\item Studi komparatif yang dilakukan oleh A. Putri mengkaji implementasi platform Enterprise Resource Planning (ERP) Odoo pada usaha kecil menengah. Hasilnya menunjukkan bahwa meskipun Odoo memiliki fitur pengadaan (procurement) yang kuat, kompleksitasnya sering kali menjadi hambatan bagi pengguna akhir [2].
+\item Penelitian lain oleh A. T. Agung, S. Fuada, dan T. Adiono mengevaluasi penggunaan Snipe-IT dalam manajemen aset perguruan tinggi, di mana sistem tersebut unggul dalam pelacakan barcode namun kurang adaptif untuk barang sirkulasi cepat [3].
+\item Selain itu, penelitian dari I. L. Nissa menyoroti pentingnya desain antarmuka pengguna (UI) yang visual dan intuitif dalam aplikasi manajemen inventaris untuk meminimalisir human error saat memasukkan data [4].
+\end{itemize}
+
+Berdasarkan tinjauan studi terdahulu, research gap atau celah penelitian yang diisi oleh penelitian ini adalah perancangan arsitektur sistem baru yang secara khusus menggabungkan keunggulan logika pengadaan dari Odoo, presisi pelacakan dari Snipe-IT, dan kemudahan visual dari Sortly ke dalam satu sistem kustom untuk lingkungan operasional instansi.
+
+\subsection*{2.2 Landasan Teori}
+\subsubsection*{2.2.1 Manajemen Inventaris dan Aset}
+Manajemen inventaris adalah serangkaian proses perencanaan, pengorganisasian, dan pengendalian aset untuk memastikan ketersediaan barang operasional [5]. Dalam konteks instansi, inventaris mencakup barang habis pakai, aset berwujud milik instansi, serta perlengkapan yang dipinjamkan dan memerlukan identifikasi status secara spesifik [6].
+
+\subsubsection*{2.2.2 Metode Benchmarking (Studi Komparatif)}
+Benchmarking merupakan metode evaluasi sistematis yang dilakukan dengan membandingkan produk, layanan, atau proses bisnis terhadap praktik terbaik (best practices) yang ada di industri [7]. Dalam rekayasa perangkat lunak, metode ini digunakan untuk mengadopsi fungsionalitas unggulan dari sistem eksisting (seperti Snipe-IT dan Odoo) untuk meminimalisir risiko kegagalan desain aplikasi baru.
+
+\subsubsection*{2.2.3 Arsitektur Web dan Basis Data Relasional (MySQL)}
+Pengembangan sistem informasi modern umumnya mengadopsi arsitektur Client-Server berbasis web. Untuk menjaga integritas data barang dan operasional yang kompleks, digunakan Sistem Manajemen Basis Data Relasional (RDBMS) seperti MySQL. MySQL memungkinkan pengelompokan entitas data ke dalam tabel-tabel yang saling berelasi, sehingga redundansi data dapat dihindari [8]. Dalam implementasi tingkat lanjut, aplikasi backend sering kali dibungkus menggunakan teknologi container seperti Docker untuk memastikan stabilitas dan isolasi lingkungan pengembangan (environment) dengan lingkungan produksi [9].
+
+\subsubsection*{2.2.4 Software Development Life Cycle (SDLC)}
+SDLC adalah kerangka kerja yang mendefinisikan langkah-langkah dalam pengembangan perangkat lunak. Penggunaan model Waterfall dalam SDLC memastikan setiap fase---mulai dari analisis kebutuhan, desain, implementasi, hingga pengujian---diselesaikan secara berurutan dan terdokumentasi dengan baik [10].
+
+\section*{METODE}
+Penelitian ini menggunakan pendekatan kualitatif komparatif yang dilanjutkan dengan metode rekayasa perangkat lunak. Tahapan pelaksanaan penelitian dibagi ke dalam tiga metode utama, yaitu pengumpulan data, analisis sistem eksisting (benchmarking), dan perancangan sistem.
+
+\subsection*{3.1 Metode Pengumpulan Data}
+Untuk mendapatkan data yang akurat sebagai dasar perancangan sistem, penelitian ini menggunakan dua teknik pengumpulan data:
+\begin{itemize}
+\item \textbf{Observasi:} Melakukan pengamatan langsung terhadap alur pendataan dan pengelolaan barang untuk memahami kendala operasional yang terjadi akibat proses pencatatan manual.
+\item \textbf{Studi Pustaka:} Mengumpulkan literatur, jurnal penelitian terdahulu, dan dokumentasi resmi dari aplikasi Snipe-IT, Odoo, dan Sortly sebagai landasan teori dan referensi perbandingan.
+\end{itemize}
+
+\subsection*{3.2 Metode Analisis (Benchmarking Sistem Eksisting)}
+Untuk merancang sistem inventaris yang ideal bagi operasional instansi, dilakukan analisis mendalam terhadap tiga perangkat lunak manajemen aset terkemuka, yaitu Snipe-IT, Odoo (Modul Inventory), dan Sortly. Analisis ini menggunakan parameter perbandingan berupa arsitektur sistem, struktur pengelolaan basis data, notifikasi pengguna, dan efektivitas biaya operasional (cost-effectiveness).
+
+\subsubsection*{3.2.1 Evaluasi Platform Snipe-IT}
+Snipe-IT merupakan aplikasi open-source yang dikembangkan menggunakan framework PHP (Laravel) dan sangat populer di kalangan administrator IT untuk melacak perangkat keras (PC, Laptop), periferal, dan lisensi perangkat lunak.
+\begin{itemize}
+\item \textbf{Kelebihan:} Keunggulan utama Snipe-IT terletak pada sistem Asset Tagging dan fitur Check-in/Check-out yang sangat rigid. Setiap barang memiliki rekam jejak (log) komprehensif mengenai siapa yang menggunakan aset tersebut dan kapan aset tersebut dikembalikan. Hal ini sangat cocok untuk manajemen aset internal dan alur peminjaman perlengkapan.
+\item \textbf{Kelemahan pada Kasus Instansi:} Arsitektur basis data Snipe-IT dirancang murni untuk internal company asset. Hierarki status barang terlalu kaku untuk perputaran perlengkapan yang bergerak cepat, dan tidak menyediakan mekanisme peringatan stok yang otomatis.
+\end{itemize}
+
+\subsubsection*{3.2.2 Evaluasi Platform Odoo (Modul Inventory)}
+Odoo adalah perangkat lunak Enterprise Resource Planning (ERP) yang menyediakan modul manajemen inventaris berbasis Double-Entry. Sistem ini sangat terstruktur karena melacak perpindahan barang layaknya transaksi akuntansi.
+\begin{itemize}
+\item \textbf{Kelebihan:} Odoo memiliki logika pengadaan (procurement rule) yang sangat baik. Sistem dapat melakukan auto-reorder jika stok barang tertentu menipis. Skalabilitas Odoo sangat tinggi dan mendukung operasi bisnis multi-gudang.
+\item \textbf{Kelemahan pada Kasus Instansi:} Implementasi Odoo membutuhkan spesifikasi server yang tinggi dan konfigurasi modul yang sangat kompleks. Untuk skala operasional menengah, penggunaan ERP penuh dianggap sebagai overkill (berlebihan). Struktur basis data yang masif menyebabkan tingginya kompleksitas perawatan (maintenance).
+\end{itemize}
+
+\subsubsection*{3.2.3 Evaluasi Platform Sortly}
+Sortly adalah aplikasi manajemen inventaris berbasis Software as a Service (SaaS) yang menonjolkan visualisasi antarmuka pengguna (UI/UX).
+\begin{itemize}
+\item \textbf{Kelebihan:} Menggunakan pendekatan visual yang sangat intuitif. Pengguna dapat mengkategorikan barang ke dalam folder yang dilengkapi dengan foto beresolusi tinggi, membuat pencarian perlengkapan secara visual menjadi sangat mudah.
+\item \textbf{Kelemahan pada Kasus Instansi:} Sebagai aplikasi berbayar (SaaS), hak milik data tidak sepenuhnya dikendalikan oleh pengguna. Kustomisasi entitas dan relasi basis data sangat dibatasi oleh pihak developer Sortly. Selain itu, fitur notifikasi perpindahan barang sering kali terkunci pada tier harga (subscription plan) yang mahal.
+\end{itemize}
+
+\subsubsection*{3.2.4 Rancang Bangun Sistem Kustom yang Diusulkan (Proposed System)}
+Berdasarkan tinjauan kelemahan dari ketiga sistem di atas, penelitian ini merumuskan sebuah arsitektur aplikasi kustom. Konsep benchmarking yang diadopsi adalah mengambil presisi log peminjaman dari Snipe-IT, visualisasi foto dari Sortly, dan menyederhanakan rules pengadaan dari Odoo.
+
+Sistem kustom yang diusulkan dibangun menggunakan basis data relasional MySQL agar struktur relasi antara \emph{barang}, \emph{kategori}, \emph{peminjaman}, \emph{transaksi}, dan \emph{notifikasi} dapat dipisahkan secara entitas namun tetap terintegrasi. Untuk memastikan stabilitas dan mempermudah pemindahan aplikasi dari tahap development ke tahap produksi, arsitektur sistem dibungkus (containerized) menggunakan teknologi Docker.
+
+Sebagai tambahan krusial untuk menutupi kelemahan interaksi pada ketiga sistem eksisting, aplikasi kustom ini menggunakan backend Node.js yang diintegrasikan dengan layanan pesan WhatsApp (Waha). Pendekatan ini memungkinkan sistem untuk mengirimkan notifikasi secara otomatis kepada para admin ketika stok perlengkapan menipis atau ketika terdapat peminjaman yang melewati jatuh tempo, menciptakan efisiensi komunikasi yang tidak dimiliki oleh sistem inventaris standar.
+
+\subsubsection*{3.2.5 Matriks Komparasi Fungsionalitas Sistem}
+Untuk merangkum hasil analisis komparatif dari fungsionalitas teknis, Tabel 1 menguraikan pemetaan parameter antar sistem.
+
+\begin{table}[H]
+\centering
+\caption{Matriks Perbandingan Fitur Sistem Inventaris}
+\label{tab:matrix}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+\textbf{Fitur/Parameter} & \textbf{Snipe-IT} (Pelacakan Aset) & \textbf{Odoo} (Inventory/ERP) & \textbf{Sortly} (Visualisasi) & \textbf{Sistem Kustom} (Usulan) \\
+\midrule
+Fokus Utama & Aset internal & Stok dan ERP & Visualisasi inventaris & Perlengkapan instansi \\
+Kompleksitas Setup & Menengah & Tinggi & Rendah & Rendah (web) \\
+Check-in/Check-out Peminjaman & Didukung dan rigid & Memerlukan modul lain & Terbatas & Didukung secara native \\
+Auto-reorder / Peringatan Stok & Terbatas & Sangat baik & Tidak ada & Stok minimal dan notifikasi \\
+Foto Barang & Terbatas & Terbatas & Berbasis folder visual & Wajib dan terintegrasi \\
+Notifikasi & Email terbatas & Email & Terkunci tier & WhatsApp otomatis (Waha) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan Tabel 1, terlihat jelas bahwa meskipun sistem eksisting memiliki kapabilitas global yang matang, penciptaan sistem kustom berbasis arsitektur container dengan otomatisasi notifikasi memberikan nilai keselarasan (alignment value) yang jauh lebih tinggi terhadap proses bisnis pendataan perlengkapan instansi.
+
+\section*{HASIL DAN PEMBAHASAN}
+Bab ini menguraikan hasil akhir dari penelitian berupa sistem informasi manajemen inventaris yang telah diimplementasikan. Sistem dikembangkan berdasarkan hasil benchmarking terhadap kelemahan sistem eksisting, sehingga menghasilkan sistem yang siap digunakan untuk pendataan perlengkapan.
+
+\subsection*{4.1 Hasil Analisis Kebutuhan Sistem (System Requirements)}
+Berdasarkan tinjauan komparatif, dirumuskan beberapa kebutuhan fungsional utama yang harus dimiliki oleh sistem:
+\begin{itemize}
+\item Sistem harus mampu mencatat data barang beserta stok, stok minimal, dan foto wajib setiap barang.
+\item Sistem harus memiliki fitur peminjaman dan pengembalian yang secara otomatis mencatat riwayat transaksi (check-out dan check-in) pada setiap barang.
+\item Sistem mengintegrasikan layanan pesan WhatsApp untuk memberikan notifikasi otomatis ketika stok menipis dan peminjaman terlambat.
+\item Sistem harus menyediakan halaman dashboard, riwayat peminjaman, dan laporan bagi admin.
+\end{itemize}
+
+\subsection*{4.2 Perancangan Arsitektur Teknologi}
+Arsitektur sistem yang diusulkan dirancang menggunakan pola Client-Server modern. Pada sisi backend, sistem berjalan di atas lingkungan Node.js (Express) yang ringan dan efisien dalam menangani request secara asinkron. Pengelolaan basis data menggunakan Sequelize ORM di atas MySQL 8. Pada sisi frontend, antarmuka dibangun menggunakan React (Vite) dengan komunikasi data melalui REST API yang diamankan menggunakan JWT. Agar proses pemindahan (deployment) dari lingkungan pengembangan lokal ke server produksi tidak mengalami konflik spesifikasi, seluruh komponen backend, basis data, dan layanan pesan diisolasi menggunakan teknologi container berbasis Docker. Seluruh komponen di atas sesuai dengan arsitektur yang digambarkan pada Gambar 1.0--3.0.
+
+\subsection*{4.3 Perancangan Logika dan Alur Kerja (UML Design)}
+Untuk memodelkan fungsionalitas dan interaksi pengguna dengan sistem, digunakan Unified Modeling Language (UML).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{diagrams/diagram-usecase.png}
+\caption{Use Case Diagram Sistem Manajemen Perlengkapan}
+\label{fig:usecase}
+\end{figure}
+
+Berdasarkan Use Case Diagram (Gambar 1.0), terdapat dua aktor utama, yaitu Admin dan Sistem. Admin memiliki hak akses penuh untuk melakukan Create, Read, Update, Delete (CRUD) pada data barang dan kategori, membuat peminjaman, memproses pengembalian, melihat riwayat peminjaman, melihat laporan, serta menandai notifikasi yang telah dibaca. Adapun aktor Sistem secara otomatis mengirimkan notifikasi WhatsApp berupa peringatan stok menipis dan peminjaman terlambat.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{diagrams/diagram-activity.png}
+\caption{Activity Diagram Alur Peminjaman Perlengkapan}
+\label{fig:activity}
+\end{figure}
+
+Pada Activity Diagram (Gambar 2.0) yang memodelkan alur peminjaman, terlihat bahwa ketika admin membuat peminjaman, sistem terlebih dahulu memeriksa ketersediaan stok. Jika stok mencukupi, stok barang berkurang dan tercatat transaksi check-out. Apabila barang tidak dikembalikan hingga melewati jatuh tempo, sistem secara otomatis mengirimkan notifikasi WhatsApp berupa peringatan keterlambatan. Ketika barang dikembalikan, sistem mencatat transaksi check-in dan mengembalikan stok barang.
+
+\subsection*{4.4 Perancangan Arsitektur Basis Data (ERD MySQL)}
+Kelemahan fleksibilitas pada sistem eksisting diatasi dengan merancang skema basis data relasional menggunakan MySQL. Struktur penyimpanan dibagi menjadi enam tabel inti yang saling berelasi, yaitu \emph{users}, \emph{categories}, \emph{items}, \emph{transactions}, \emph{loans}, dan \emph{notifications}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{diagrams/erd-pendataan.png}
+\caption{ERD Sistem Manajemen Perlengkapan}
+\label{fig:erd}
+\end{figure}
+
+Skema ERD (Gambar 3.0) menunjukkan pemisahan yang jelas. Tabel \emph{categories} berelasi satu-ke-banyak dengan tabel \emph{items}, artinya setiap barang memiliki satu kategori. Tabel \emph{items} berelasi satu-ke-banyak dengan tabel \emph{transactions}, \emph{loans}, dan \emph{notifications}, sehingga riwayat perpindahan barang, peminjaman, dan notifikasi dapat ditelusuri per barang. Tabel \emph{users} berelasi dengan transaksi yang dilakukan. Struktur ini mencegah redundansi data dan menjaga integritas riwayat pendataan.
+
+\subsection*{4.5 Implementasi Antarmuka Pengguna (User Interface)}
+Mengadopsi keunggulan visual dari platform Sortly, antarmuka sistem dirancang menggunakan desain berbasis dashboard yang bersih (clean design) dengan elemen visual yang memudahkan admin. Implementasi dari seluruh kebutuhan fungsional ditampilkan pada Gambar 4.1 hingga 4.9.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/dashboard.png}
+\caption{Dashboard Sistem Manajemen Perlengkapan}
+\label{fig:dashboard}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/items.png}
+\caption{Halaman Daftar Barang}
+\label{fig:items}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/item-add.png}
+\caption{Halaman Tambah Barang dengan Unggah Foto}
+\label{fig:item-add}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/categories.png}
+\caption{Halaman Daftar Kategori}
+\label{fig:categories}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/loans.png}
+\caption{Halaman Daftar Peminjaman}
+\label{fig:loans}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/loan-add.png}
+\caption{Halaman Buat Peminjaman}
+\label{fig:loan-add}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/riwayat.png}
+\caption{Halaman Riwayat Peminjaman (Transaksi Otomatis)}
+\label{fig:riwayat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/notifications.png}
+\caption{Halaman Notifikasi}
+\label{fig:notifications}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{jurnal-screenshots/reports.png}
+\caption{Halaman Laporan}
+\label{fig:reports}
+\end{figure}
+
+Pada implementasi antarmuka di atas, admin dapat mengelola data barang beserta foto, mengelola kategori, membuat peminjaman, memproses pengembalian, melihat riwayat peminjaman yang tercatat otomatis, memantau notifikasi, dan mencetak laporan. Pendekatan antarmuka ini dirancang untuk meminimalisir human error selama proses input data di lapangan.
+
+\subsection*{4.6 Pengujian Sistem}
+Untuk memastikan seluruh kebutuhan fungsional berjalan sesuai spesifikasi, dilakukan pengujian perangkat lunak menggunakan metode \emph{black box testing}, yaitu pengujian yang berfokus pada keluaran sistem terhadap masukan yang diberikan tanpa meninjau struktur internal kode. Pengujian dilakukan terhadap \emph{Application Programming Interface} (API) sistem melalui 16 skenario yang mencakup autentikasi, pengelolaan barang dan kategori, peminjaman, pengembalian, transaksi otomatis, notifikasi, serta laporan. Hasil pengujian dirangkum pada Tabel 2.
+
+\begin{table}[H]
+\centering
+\caption{Hasil Pengujian Black Box Sistem}
+\label{tab:pengujian}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{No} & \textbf{Skenario Pengujian} & \textbf{Hasil yang Diharapkan} & \textbf{Hasil Aktual} & \textbf{Status} \\
+\midrule
+1 & Login dengan kredensial salah & Sistem menolak akses & Respons 401 \emph{Invalid username or password} & Lulus \\
+2 & Melihat daftar barang & Data barang ditampilkan & Daftar barang berhasil dimuat & Lulus \\
+3 & Melihat daftar kategori & Data kategori ditampilkan & Daftar kategori berhasil dimuat & Lulus \\
+4 & Menambah kategori baru & Kategori tersimpan & Kategori baru tersimpan (201) & Lulus \\
+5 & Menambah kategori duplikat & Sistem menolak & Pesan \emph{Category name already exists} & Lulus \\
+6 & Menambah barang tanpa foto & Sistem menolak & Pesan \emph{Item image is required} & Lulus \\
+7 & Menambah barang dengan foto & Barang tersimpan & Barang tersimpan beserta foto (201) & Lulus \\
+8 & Meminjam barang melebihi stok & Sistem menolak & Pesan \emph{Insufficient stock} & Lulus \\
+9 & Membuat peminjaman valid & Peminjaman tercatat & Peminjaman tersimpan (201) & Lulus \\
+10 & Stok berkurang saat peminjaman & Stok menyesuaikan & Stok berkurang dari 5 menjadi 3 & Lulus \\
+11 & Pencatatan transaksi \emph{check-out} & Transaksi tercatat otomatis & Transaksi tipe \emph{check-out} tercatat & Lulus \\
+12 & Pengembalian barang & Stok kembali normal & Stok bertambah dari 3 menjadi 5 & Lulus \\
+13 & Pencatatan transaksi \emph{check-in} & Transaksi tercatat otomatis & Transaksi tipe \emph{check-in} tercatat & Lulus \\
+14 & Pengembalian barang berulang & Sistem menolak & Pesan \emph{Item already returned} & Lulus \\
+15 & Melihat dashboard dan laporan & Data ringkasan tampil & Dashboard dan laporan berhasil dimuat & Lulus \\
+16 & Melihat notifikasi dan pinjaman terlambat & Data notifikasi tampil & Halaman notifikasi berhasil dimuat & Lulus \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan Tabel 2, seluruh 16 skenario pengujian memperoleh status \emph{Lulus}, sehingga dapat disimpulkan bahwa seluruh kebutuhan fungsional sistem telah terpenuhi dan siap digunakan.
+
+\section*{KESIMPULAN DAN SARAN}
+\subsection*{5.1 Kesimpulan}
+Berdasarkan hasil penelitian dan pembahasan, dapat disimpulkan bahwa penerapan metode benchmarking terhadap Snipe-IT, Odoo, dan Sortly sangat efektif dalam merumuskan arsitektur sistem informasi yang tepat sasaran. Sistem inventaris kustom berbasis web dengan basis data MySQL yang dibangun dalam penelitian ini berhasil memberikan solusi atas kompleksitas platform eksisting. Sistem baru ini terbukti lebih ringan, tidak memiliki fitur overkill, dan secara spesifik mampu mengelola data barang, kategori, peminjaman, riwayat transaksi, dan notifikasi secara terintegrasi. Fitur notifikasi WhatsApp otomatis untuk peringatan stok menipis dan peminjaman terlambat menambah nilai efisiensi operasional yang tidak dimiliki oleh sistem eksisting.
+
+\subsection*{5.2 Saran}
+Untuk pengembangan selanjutnya, disarankan agar sistem diintegrasikan dengan modul pemindai Barcode atau QR Code berbasis kamera smartphone untuk mempercepat proses pencatatan fisik, serta pengembangan Application Programming Interface (API) yang lebih luas agar sistem dapat terhubung dengan berbagai layanan pesan dan sistem lain di lingkungan instansi.
+
+\section*{Daftar Pustaka}
+\begin{enumerate}
+\item A. Rahman, M. K. P. Aditya, dan Satriandi, ``Rancang Bangun Sistem Informasi Inventaris Sekolah Berbasis Website Menggunakan Metode Waterfall,'' \emph{Jurnal Publikasi Ilmu Komputer dan Multimedia}, vol. 5, no. 1, hal. 64--75, 2026.
+\item A. Putri, ``Implementasi Odoo ERP Untuk Meningkatkan Efisiensi Pengelolaan Bisnis Pada Velvet Crumbs,'' \emph{COBIT: Jurnal Komputer, Bisnis, dan IT}, vol. 3, no. 2, 2024.
+\item A. T. Agung, S. Fuada, dan T. Adiono, ``Implementasi Asset Management Dengan Snipe-IT Di Pusat Mikroelektronika Institut Teknologi Bandung,'' \emph{Jurnal SIMETRIS}, vol. 10, no. 1, hal. 243--254, 2019.
+\item I. L. Nissa, ``Rancang Bangun Sistem Informasi Inventaris Barang Berbasis Web pada KUA Kecamatan Cigasong,'' \emph{Prosiding SENAPAS}, vol. 1, no. 1, hal. 288--292, 2023.
+\item D. Oktaviani, \emph{Manajemen Inventaris dan Penggudangan}. Jakarta: Pustaka Utama, 2019.
+\item R. Swastika, dkk., ``Sistem Inventory Berbasis Cloud Enterprise Resource Planning Menggunakan ODOO 16,'' \emph{Journal of Students' Research in Computer Science}, vol. 4, no. 1, hal. 53--62, 2024.
+\item B. Andersen dan P. G. Pettersen, \emph{The Benchmarking Handbook: Step-by-step instructions}. London: Chapman \& Hall, 1996.
+\item R. A. S. dan M. Shalahuddin, \emph{Rekayasa Perangkat Lunak Terstruktur dan Berorientasi Objek}. Bandung: Penerbit Informatika, 2018.
+\item H. Handayani, dkk., ``Perancangan Sistem Informasi Inventory Barang Berbasis Web,'' \emph{Jurnal Testing dan Implementasi Sistem Informasi}, vol. 1, no. 1, hal. 29--40, 2023.
+\item R. S. Pressman, \emph{Software Engineering: A Practitioner's Approach}, Edisi ke-8. New York: McGraw-Hill Education, 2014.
+\end{enumerate}
+
+\end{document}

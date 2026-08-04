@@ -181,7 +181,7 @@ Berdasarkan tinjauan komparatif, dirumuskan beberapa kebutuhan fungsional utama 
 \end{itemize}
 
 \subsection*{4.2 Perancangan Arsitektur Teknologi}
-Arsitektur sistem yang diusulkan dirancang menggunakan pola Client-Server modern. Pada sisi backend, sistem berjalan di atas lingkungan Node.js (Express) yang ringan dan efisien dalam menangani request secara asinkron. Pengelolaan basis data menggunakan Sequelize ORM di atas MySQL 8. Pada sisi frontend, antarmuka dibangun menggunakan React (Vite) dengan komunikasi data melalui REST API yang diamankan menggunakan JWT. Agar proses pemindahan (deployment) dari lingkungan pengembangan lokal ke server produksi tidak mengalami konflik spesifikasi, seluruh komponen backend, basis data, dan layanan pesan diisolasi menggunakan teknologi container berbasis Docker. Seluruh komponen di atas sesuai dengan arsitektur yang digambarkan pada Gambar 1.0--3.0.
+Arsitektur sistem yang diusulkan dirancang menggunakan pola Client-Server modern. Pada sisi backend, sistem berjalan di atas lingkungan Node.js (Express) yang ringan dan efisien dalam menangani request secara asinkron. Pengelolaan basis data menggunakan Sequelize ORM di atas MySQL 8. Pada sisi frontend, antarmuka dibangun menggunakan React (Vite) dengan komunikasi data melalui REST API yang diamankan menggunakan JWT. Agar proses pemindahan (deployment) dari lingkungan pengembangan lokal ke server produksi tidak mengalami konflik spesifikasi, seluruh komponen backend, basis data, dan layanan pesan diisolasi menggunakan teknologi container berbasis Docker. Seluruh komponen di atas sesuai dengan arsitektur yang digambarkan pada Gambar 1.0--3.2.
 
 \subsection*{4.3 Perancangan Logika dan Alur Kerja (UML Design)}
 Untuk memodelkan fungsionalitas dan interaksi pengguna dengan sistem, digunakan Unified Modeling Language (UML).
@@ -216,7 +216,26 @@ Kelemahan fleksibilitas pada sistem eksisting diatasi dengan merancang skema bas
 
 Skema ERD (Gambar 3.0) menunjukkan pemisahan yang jelas. Tabel \emph{categories} berelasi satu-ke-banyak dengan tabel \emph{items}, artinya setiap barang memiliki satu kategori. Tabel \emph{items} berelasi satu-ke-banyak dengan tabel \emph{transactions}, \emph{loans}, dan \emph{notifications}, sehingga riwayat perpindahan barang, peminjaman, dan notifikasi dapat ditelusuri per barang. Tabel \emph{users} berelasi dengan transaksi yang dilakukan. Struktur ini mencegah redundansi data dan menjaga integritas riwayat pendataan.
 
-\subsection*{4.5 Implementasi Antarmuka Pengguna (User Interface)}
+\subsection*{4.5 Perancangan Data Flow Diagram (DFD)}
+Untuk memodelkan perjalanan data pada sistem secara menyeluruh, dirancang Data Flow Diagram (DFD) berdasarkan implementasi nyata pada aplikasi. DFD terbagi menjadi dua tingkatan, yaitu Context Diagram (DFD Level 0) dan DFD Level 1. Context Diagram pada Gambar 3.1 menggambarkan sistem sebagai satu proses tunggal dengan dua entitas eksternal, yaitu \emph{Admin} sebagai pengguna utama dan \emph{Waha (WhatsApp Gateway)} sebagai layanan pengiriman pesan. Admin mengirimkan kredensial, data barang dan kategori, data peminjaman, serta permintaan laporan ke sistem, kemudian menerima token autentikasi, daftar barang, riwayat peminjaman, dan laporan. Sistem mengirimkan pesan notifikasi ke Waha, yang selanjutnya mengirimkannya melalui WhatsApp kepada Admin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{diagrams/diagram-dfd-context.png}
+\caption{Context Diagram (DFD Level 0) Sistem Manajemen Perlengkapan}
+\label{fig:dfd-context}
+\end{figure}
+
+Pada DFD Level 1 (Gambar 3.2), proses tunggal tersebut diuraikan menjadi enam proses utama beserta enam data store yang berelasi. Proses \emph{1.0 Autentikasi} memverifikasi kredensial Admin terhadap data store \emph{D1 Users} dan menghasilkan token JWT. Proses \emph{2.0 Kelola Barang \& Kategori} melakukan CRUD pada \emph{D2 Items} dan \emph{D3 Categories}, termasuk penyimpanan foto barang. Proses \emph{3.0 Peminjaman} mengecek stok pada \emph{D2 Items}, menyimpan peminjaman ke \emph{D4 Loans}, mengurangi stok, dan mencatat transaksi \emph{check-out} ke \emph{D5 Transactions}. Proses \emph{4.0 Pengembalian} memperbarui status pada \emph{D4 Loans}, menambah stok pada \emph{D2 Items}, dan mencatat transaksi \emph{check-in} ke \emph{D5 Transactions}. Proses \emph{5.0 Notifikasi Otomatis} yang dipicu penjadwal secara periodik membaca barang stok menipis dari \emph{D2 Items} dan peminjaman terlambat dari \emph{D4 Loans}, mengirim pesan ke Waha, serta menyimpan log ke \emph{D6 Notifications}. Terakhir, proses \emph{6.0 Dashboard \& Laporan} membaca data dari seluruh data store untuk menampilkan ringkasan dan laporan kepada Admin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{diagrams/diagram-dfd-level1.png}
+\caption{DFD Level 1 Sistem Manajemen Perlengkapan}
+\label{fig:dfd-level1}
+\end{figure}
+
+\subsection*{4.6 Implementasi Antarmuka Pengguna (User Interface)}
 Mengadopsi keunggulan visual dari platform Sortly, antarmuka sistem dirancang menggunakan desain berbasis dashboard yang bersih (clean design) dengan elemen visual yang memudahkan admin. Implementasi dari seluruh kebutuhan fungsional ditampilkan pada Gambar 4.1 hingga 4.9.
 
 \begin{figure}[H]
@@ -284,7 +303,7 @@ Mengadopsi keunggulan visual dari platform Sortly, antarmuka sistem dirancang me
 
 Pada implementasi antarmuka di atas, admin dapat mengelola data barang beserta foto, mengelola kategori, membuat peminjaman, memproses pengembalian, melihat riwayat peminjaman yang tercatat otomatis, memantau notifikasi, dan mencetak laporan. Pendekatan antarmuka ini dirancang untuk meminimalisir human error selama proses input data di lapangan.
 
-\subsection*{4.6 Pengujian Sistem}
+\subsection*{4.7 Pengujian Sistem}
 Untuk memastikan seluruh kebutuhan fungsional berjalan sesuai spesifikasi, dilakukan pengujian perangkat lunak menggunakan metode \emph{black box testing}, yaitu pengujian yang berfokus pada keluaran sistem terhadap masukan yang diberikan tanpa meninjau struktur internal kode. Pengujian dilakukan terhadap \emph{Application Programming Interface} (API) sistem melalui 16 skenario yang mencakup autentikasi, pengelolaan barang dan kategori, peminjaman, pengembalian, transaksi otomatis, notifikasi, serta laporan. Hasil pengujian dirangkum pada Tabel 2.
 
 \begin{table}[H]

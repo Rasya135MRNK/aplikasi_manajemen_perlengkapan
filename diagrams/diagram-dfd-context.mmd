@@ -1,0 +1,10 @@
+flowchart LR
+    Admin[Admin]
+    Waha[Waha / WhatsApp Gateway]
+
+    Sys((Sistem Manajemen Perlengkapan))
+
+    Admin -- "Kredensial, data barang, data kategori, data peminjaman, proses pengembalian, permintaan laporan" --> Sys
+    Sys -- "Token JWT, daftar barang & kategori, riwayat peminjaman, laporan, notifikasi" --> Admin
+    Sys -- "Pesan notifikasi (stok menipis, peminjaman terlambat)" --> Waha
+    Waha -. "Kirim pesan WhatsApp" .-> Admin

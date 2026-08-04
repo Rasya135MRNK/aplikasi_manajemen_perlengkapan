@@ -1,0 +1,52 @@
+flowchart LR
+    Admin[Admin]
+    Waha[Waha / WhatsApp Gateway]
+
+    P1((1.0<br/>Autentikasi))
+    P2((2.0<br/>Kelola Barang<br/>& Kategori))
+    P3((3.0<br/>Peminjaman))
+    P4((4.0<br/>Pengembalian))
+    P5((5.0<br/>Notifikasi<br/>Otomatis))
+    P6((6.0<br/>Dashboard<br/>& Laporan))
+
+    D1[(D1 Users)]
+    D2[(D2 Items)]
+    D3[(D3 Categories)]
+    D4[(D4 Loans)]
+    D5[(D5 Transactions)]
+    D6[(D6 Notifications)]
+
+    Admin -- "Username & password" --> P1
+    P1 -- "Verifikasi user" --> D1
+    P1 -- "Token JWT" --> Admin
+
+    Admin -- "Data barang, foto, data kategori" --> P2
+    P2 -- "Simpan / ubah / hapus barang" --> D2
+    P2 -- "Simpan / ubah / hapus kategori" --> D3
+    P2 -- "Daftar barang & kategori" --> Admin
+
+    Admin -- "Data peminjaman" --> P3
+    P3 -- "Cek stok" --> D2
+    P3 -- "Simpan peminjaman (borrowed)" --> D4
+    P3 -- "Kurangi stok" --> D2
+    P3 -- "Catat transaksi check_out" --> D5
+
+    Admin -- "Proses pengembalian" --> P4
+    P4 -- "Update status (returned / overdue)" --> D4
+    P4 -- "Tambah stok" --> D2
+    P4 -- "Catat transaksi check_in" --> D5
+
+    P5 -. "Pemicu periodik (30 menit)" .-> P5
+    P5 -- "Baca barang stok menipis" --> D2
+    P5 -- "Baca peminjaman terlambat" --> D4
+    P5 -- "Pesan notifikasi" --> Waha
+    Waha -. "Kirim pesan WhatsApp" .-> Admin
+    P5 -- "Simpan log notifikasi" --> D6
+
+    Admin -- "Permintaan dashboard & laporan" --> P6
+    P6 -- "Baca data" --> D2
+    P6 -- "Baca data" --> D3
+    P6 -- "Baca data" --> D4
+    P6 -- "Baca data" --> D5
+    P6 -- "Baca data" --> D6
+    P6 -- "Ringkasan & laporan" --> Admin

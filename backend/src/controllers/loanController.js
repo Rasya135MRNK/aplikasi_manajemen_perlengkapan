@@ -1,4 +1,4 @@
-const { Loan, Item, Transaction } = require('../models');
+const { Loan, Item, Transaction, sequelize } = require('../models');
 const { Op } = require('sequelize');
 
 exports.index = async (req, res) => {
@@ -11,7 +11,7 @@ exports.index = async (req, res) => {
 
     const { rows, count } = await Loan.findAndCountAll({
       where,
-      include: [{ model: Item, attributes: ['id', 'name', 'sku'] }],
+      include: [{ model: Item, attributes: ['id', 'name'] }],
       limit: parseInt(limit),
       offset,
       order: [['createdAt', 'DESC']],
@@ -31,7 +31,7 @@ exports.index = async (req, res) => {
 exports.show = async (req, res) => {
   try {
     const loan = await Loan.findByPk(req.params.id, {
-      include: [{ model: Item, attributes: ['id', 'name', 'sku'] }],
+      include: [{ model: Item, attributes: ['id', 'name'] }],
     });
     if (!loan) return res.status(404).json({ error: 'Loan not found' });
     res.json({ loan });
@@ -50,71 +50,54 @@ exports.create = async (req, res) => {
       });
     }
 
-    const item = await Item.findByPk(itemId);
-    if (!item) return res.status(404).json({ error: 'Item not found' });
-
     const qty = parseInt(quantity);
-    if (item.stock < qty) {
-      return res.status(400).json({ error: `Insufficient stock. Available: ${item.stock}` });
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    const loan = await Loan.create({
-      itemId,
-      borrowerName,
-      borrowerPhone,
-      quantity: qty,
-      loanDate,
-      dueDate,
-      notes,
-      status: 'borrowed',
-    });
+    await sequelize.query(
+      'CALL sp_buat_peminjaman(?, ?, ?, ?, ?, ?, ?, ?)',
+      {
+        replacements: [itemId, userId, borrowerName, borrowerPhone || null, qty, loanDate, dueDate, notes || null],
+      }
+    );
 
-    await item.decrement('stock', { by: qty });
-
-    await Transaction.create({
-      itemId,
-      type: 'check_out',
-      quantity: qty,
-      userId: req.user.id,
-      notes: `Peminjaman oleh ${borrowerName}`,
+    const loan = await Loan.findOne({
+      where: { itemId, borrowerName, quantity: qty },
+      order: [['createdAt', 'DESC']],
     });
 
     res.status(201).json({ loan });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const msg = error.original?.sqlMessage || error.message;
+    if (msg.includes('Insufficient stock') || msg.includes('Item not found') || msg.includes('Quantity must be greater than 0')) {
+      return res.status(400).json({ error: msg });
+    }
+    res.status(500).json({ error: msg });
   }
 };
 
 exports.returnItem = async (req, res) => {
   try {
-    const loan = await Loan.findByPk(req.params.id);
-    if (!loan) return res.status(404).json({ error: 'Loan not found' });
-    if (loan.status !== 'borrowed') {
-      return res.status(400).json({ error: 'Item already returned' });
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    const returnDate = new Date().toISOString().split('T')[0];
-    const newStatus = returnDate > loan.dueDate ? 'overdue' : 'returned';
-
-    await loan.update({
-      returnDate,
-      status: newStatus,
+    await sequelize.query('CALL sp_kembalikan_barang(?, ?)', {
+      replacements: [req.params.id, userId],
     });
 
-    const item = await Item.findByPk(loan.itemId);
-    await item.increment('stock', { by: loan.quantity });
-
-    await Transaction.create({
-      itemId: loan.itemId,
-      type: 'check_in',
-      quantity: loan.quantity,
-      userId: req.user.id,
-      notes: `Pengembalian oleh ${loan.borrowerName}`,
-    });
-
+    const loan = await Loan.findByPk(req.params.id);
     res.json({ loan });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const msg = error.original?.sqlMessage || error.message;
+    if (msg.includes('Loan not found') || msg.includes('Item already returned')) {
+      return res.status(400).json({ error: msg });
+    }
+    res.status(500).json({ error: msg });
   }
 };
 

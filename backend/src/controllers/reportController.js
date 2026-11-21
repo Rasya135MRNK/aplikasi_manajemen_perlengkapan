@@ -27,7 +27,7 @@ exports.transactionReport = async (req, res) => {
     const transactions = await Transaction.findAll({
       where,
       include: [
-        { model: Item, attributes: ['id', 'name', 'sku'] },
+        { model: Item, attributes: ['id', 'name'] },
       ],
       order: [['createdAt', 'DESC']],
     });

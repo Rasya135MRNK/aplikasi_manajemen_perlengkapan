@@ -6,6 +6,10 @@ const Notification = sequelize.define('Notification', {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   type: {
     type: DataTypes.ENUM('low_stock', 'overdue_loan'),
     allowNull: false,

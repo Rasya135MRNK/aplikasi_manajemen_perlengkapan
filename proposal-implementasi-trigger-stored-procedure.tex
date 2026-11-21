@@ -1,0 +1,387 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{times}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+
+% ─── Code listing style ──────────────────────────────────────
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  framerule=0.3pt,
+  breaklines=true,
+  showstringspaces=false,
+  keywordstyle=\color{blue!70},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60},
+  tabsize=2,
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=1em,
+  belowskip=1em,
+}
+
+% ─── Header / Footer ────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Proposal Basis Data}
+\fancyhead[R]{\small Sistem Informasi}
+\fancyfoot[C]{\thepage}
+
+% ─── Section formatting ─────────────────────────────────────
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70,
+  urlcolor=blue!70,
+  citecolor=blue!70
+}
+
+% ══════════════════════════════════════════════════════════════
+\begin{document}
+
+% ─── Cover ───────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  \includegraphics[width=3cm]{logo universitas.png}
+
+  \vspace{0.5cm}
+  {\Large\bfseries PROPOSAL\\[0.3cm]}
+  {\Large\bfseries MATA KULIAH BASIS DATA}
+
+  \vspace{2cm}
+
+  {\LARGE\bfseries RANCANG BANGUN SISTEM INFORMASI MANAJEMEN PERLENGKAPAN\\[0.2cm]}
+  {\large BERBASIS WEB DENGAN IMPLEMENTASI \emph{TRIGGER} DAN \emph{STORED PROCEDURE}\\[0.2cm]}
+  {\large PADA TRANSAKSI PEMINJAMAN BARANG}
+
+  \vspace{3cm}
+
+  \begin{minipage}{0.7\textwidth}
+    \begin{flushleft}
+      \textbf{Disusun Oleh:\\[0.3cm]}
+      Muhammad Rasya Naufal Khadafi\hfill (462025611050)\\
+      Baso Akbar\hfill (462025611066)\\[0.3cm]
+      Teknik Informatika\hfill Semester 4 Kelas A3
+    \end{flushleft}
+  \end{minipage}
+
+  \vfill
+
+  {\large FAKULTAS SAINS DAN TEKNOLOGI}\\
+  {\large UNIVERSITAS DARUSSALAM GONTOR}\\
+  {\large Ponorogo - Indonesia}\\[0.5cm]
+  {\large Tahun Akademik 2025/2026}
+
+\end{titlepage}
+
+% ─── Abstrak ────────────────────────────────────────────────
+\newpage
+\section*{ABSTRAK}
+\addcontentsline{toc}{section}{Abstrak}
+
+\onehalfspacing
+
+Pengelolaan perlengkapan atau inventaris pada sebagian instansi masih dilakukan secara manual, seperti pencatatan peminjaman, pengembalian, serta pemantauan stok barang menggunakan buku catatan atau \emph{spreadsheet}. Hal tersebut berpotensi menimbulkan kesalahan pencatatan, duplikasi data, ketidaksesuaian jumlah stok, serta sulitnya pelacakan riwayat transaksi peminjaman. 
+
+Penelitian ini bertujuan untuk merancang dan membangun Sistem Informasi Manajemen Perlengkapan berbasis web yang mengimplementasikan \emph{Trigger} dan \emph{Stored Procedure} pada proses transaksi peminjaman dan pengembalian barang. Sistem dikembangkan menggunakan arsitektur \emph{Client-Server} dengan \emph{stack} Node.js, Express.js, Sequelize ORM, MySQL 8.0, React.js, dan Tailwind CSS. 
+
+Penerapan \emph{Stored Procedure} digunakan untuk mengenkapsulasi seluruh proses transaksi peminjaman (\texttt{sp\_buat\_peminjaman}) dan pengembalian (\texttt{sp\_kembalikan\_barang}) ke dalam satu unit transaksi yang bersifat atomik (\texttt{START TRANSACTION}/\texttt{COMMIT}/\texttt{ROLLBACK}), sehingga pengurangan stok, penambahan stok, pencatatan peminjaman pada tabel \texttt{loans}, serta pencatatan otomatis pada tabel \texttt{transactions} dapat berjalan terjamin konsistensinya. Sementara itu, \emph{Trigger} dapat dimanfaatkan sebagai mekanisme pengaman apabila terdapat akses langsung ke basis data di luar aplikasi web. 
+
+Hasil perancangan diharapkan mampu menjamin integritas data, menekan risiko anomali transaksi, mengurangi beban logika bisnis pada \emph{application layer}, serta mempermudah pelacakan riwayat transaksi secara otomatis. Dengan demikian, sistem ini tidak hanya berfungsi sebagai sarana pendataan, tetapi juga menerapkan prinsip \emph{database-centric logic} guna menjaga konsistensi data pada sistem manajemen perlengkapan berbasis web.
+
+\vspace{0.5cm}
+\noindent\textbf{Kata Kunci:} \emph{Trigger}, \emph{Stored Procedure}, MySQL, Sistem Inventaris, Peminjaman Barang, Integritas Data, Transaksi Atomik
+
+% ─── Daftar Isi ──────────────────────────────────────────────
+\newpage
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════
+\section{Latar Belakang}
+% ══════════════════════════════════════════════════════════════
+
+Perkembangan teknologi informasi mendorong berbagai instansi untuk beralih dari sistem pencatatan manual menuju sistem informasi terkomputerisasi. Pengelolaan perlengkapan atau inventaris merupakan salah satu kegiatan penting yang berkaitan dengan ketersediaan, penggunaan, peminjaman, serta pengembalian barang. Apabila pengelolaan ini hanya bergantung pada pencatatan manual, maka proses pelacakan stok, riwayat peminjaman, maupun deteksi keterlambatan pengembalian akan menjadi tidak efisien dan rawan kesalahan \cite{andryadi2026}.
+
+Salah satu permasalahan yang kerap terjadi adalah ketidaksesuaian jumlah stok akibat lupa mencatat pengurangan atau penambahan barang saat proses peminjaman maupun pengembalian. Kesalahan seperti ini dapat berdampak pada kelangkaan barang, duplikasi pencatatan, hingga sulitnya melakukan pertanggungjawaban penggunaan perlengkapan. Oleh karena itu, dibutuhkan sistem yang tidak hanya mencatat transaksi, namun juga mampu menjamin konsistensi data antar tabel secara otomatis \cite{andryadi2026, aidjili2025}.
+
+Berdasarkan permasalahan tersebut, penulis merancang Sistem Informasi Manajemen Perlengkapan berbasis web dengan mengimplementasikan \emph{Trigger} dan \emph{Stored Procedure} pada proses transaksi. Pendekatan ini bertujuan untuk memindahkan sebagian logika bisnis yang berkaitan dengan mutasi stok dan pencatatan riwayat transaksi ke dalam lapisan basis data (\emph{database layer}). Dengan demikian, validasi, penghitungan stok, serta pencatatan transaksi dapat berjalan secara terpusat, atomik, dan tetap konsisten meskipun diakses melalui berbagai cara \cite{andryadi2026, aidjili2025}.
+
+% ══════════════════════════════════════════════════════════════
+\section{Rumusan Masalah}
+% ══════════════════════════════════════════════════════════════
+
+Berdasarkan latar belakang di atas, rumusan masalah dalam penelitian ini adalah sebagai berikut:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Bagaimana merancang sistem informasi manajemen perlengkapan berbasis web untuk pengelolaan data barang, kategori, peminjaman, dan pengembalian?
+  \item Bagaimana mengimplementasikan \emph{Stored Procedure} pada transaksi peminjaman dan pengembalian barang agar proses mutasi stok dan pencatatan riwayat transaksi berjalan secara atomik?
+  \item Bagaimana peran \emph{Trigger} dalam menjaga konsistensi dan integritas data transaksi pada sistem manajemen perlengkapan?
+  \item Apakah penerapan \emph{Trigger} dan \emph{Stored Procedure} dapat meminimalisir terjadinya ketidaksesuaian stok barang akibat kesalahan pencatatan transaksi?
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════
+\section{Tujuan Penelitian}
+% ══════════════════════════════════════════════════════════════
+
+Adapun tujuan dari penelitian ini adalah:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Menghasilkan sistem informasi manajemen perlengkapan berbasis web yang mampu mendigitalisasi seluruh alur peminjaman dan pengembalian barang.
+  \item Menerapkan \emph{Stored Procedure} untuk mengenkapsulasi logika transaksi peminjaman dan pengembalian sehingga terjamin sifat atomisitas transaksi.
+  \item Menerapkan \emph{Trigger} sebagai mekanisme otomatisasi dan pengaman integritas data pada basis data MySQL.
+  \item Menjaga konsistensi data antara tabel \texttt{items}, \texttt{loans}, dan \texttt{transactions} melalui otomatisasi pada lapisan basis data.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════
+\section{Manfaat Penelitian}
+% ══════════════════════════════════════════════════════════════
+
+Penelitian ini diharapkan dapat memberikan manfaat, yaitu:
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Bagi Instansi/Pengelola Perlengkapan:} Mempermudah pencatatan peminjaman, pengembalian, pemantauan stok, serta pelacakan riwayat penggunaan barang secara terpusat dan terautomatisasi.
+  \item \textbf{Bagi Pengembang:} Menambah wawasan mengenai penerapan \emph{database-centric logic} dengan memanfaatkan \emph{Trigger} dan \emph{Stored Procedure} untuk meningkatkan integritas data.
+  \item \textbf{Bagi Pembaca/Kajian Akademik:} Dapat menjadi referensi dalam penerapan \emph{Trigger} dan \emph{Stored Procedure} pada sistem berbasis transaksi, khususnya pada kasus manajemen inventaris dan peminjaman barang.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════
+\section{Batasan Masalah}
+% ══════════════════════════════════════════════════════════════
+
+Agar penelitian ini tetap terarah, maka diberikan batasan masalah sebagai berikut:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Sistem dibangun berbasis web dengan teknologi Node.js, Express.js, React.js, dan MySQL 8.0.
+  \item Fokus pembahasan hanya pada proses transaksi peminjaman (\emph{borrow}) dan pengembalian (\emph{return}) barang beserta dampaknya terhadap stok barang.
+  \item Implementasi difokuskan pada penggunaan \emph{Stored Procedure} (\texttt{sp\_buat\_peminjaman} dan \texttt{sp\_kembalikan\_barang}) serta perancangan \emph{Trigger} sebagai pengaman konsistensi data.
+  \item Otentikasi pengguna menggunakan JSON Web Token (\emph{JWT}) dengan hak akses \emph{admin}.
+  \item Pengujian difokuskan pada integritas data transaksi, validasi stok, serta mencegah pengembalian barang ganda.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════
+\section{Tinjauan Pustaka}
+% ══════════════════════════════════════════════════════════════
+
+\subsection{Sistem Informasi Manajemen Inventaris}
+Sistem informasi inventaris merupakan sistem yang dirancang untuk membantu pencatatan, pengelolaan, pemantauan, dan pelaporan ketersediaan barang dalam suatu organisasi. Dengan adanya sistem terkomputerisasi, seluruh proses dapat terdokumentasi secara terpusat sehingga meminimalisir kesalahan pencatatan dan mempermudah pengambilan keputusan \cite{andryadi2026}.
+
+\subsection{\emph{Trigger}}
+\emph{Trigger} merupakan objek basis data yang akan dieksekusi secara otomatis ketika terjadi suatu peristiwa (\emph{event}) pada tabel tertentu, seperti \texttt{INSERT}, \texttt{UPDATE}, atau \texttt{DELETE}. \emph{Trigger} berperan penting dalam menegakkan aturan bisnis langsung di dalam basis data, sehingga otomatisasi dapat berjalan tanpa bergantung sepenuhnya pada kode aplikasi. Hal ini efektif untuk mencegah \emph{input} yang tidak valid serta menjaga konsistensi data antar tabel \cite{aidjili2025}.
+
+\subsection{\emph{Stored Procedure}}
+\emph{Stored Procedure} adalah kumpulan perintah SQL yang telah dikompilasi dan disimpan di dalam basis data, sehingga dapat dipanggil kembali kapan pun dibutuhkan melalui perintah \texttt{CALL}. Penggunaan \emph{Stored Procedure} dapat menyederhanakan logika bisnis, mengurangi lalu lintas jaringan, meningkatkan keamanan, serta menjamin eksekusi proses secara atomik apabila digabungkan dengan mekanisme transaksi. Penelitian Andryadi dan Nazril \cite{andryadi2026} menunjukkan bahwa pemindahan logika validasi stok dan mutasi barang ke dalam \emph{Stored Procedure} mampu menyederhanakan kode pada aplikasi serta menekan potensi anomali data.
+
+\subsection{Integritas dan Transaksi Atomik}
+Integritas data merujuk pada keakuratan, konsistensi, dan keabsahan data yang tersimpan dalam basis data. Untuk proses transaksi yang melibatkan beberapa operasi sekaligus (seperti mengubah stok barang, mencatat peminjaman, dan menambahkan riwayat transaksi), dibutuhkan sifat atomik. Artinya, seluruh rangkaian operasi harus berhasil secara keseluruhan, atau seluruhnya dibatalkan (\emph{rollback}) apabila terdapat satu saja kegagalan di tengah proses \cite{andryadi2026}.
+
+\subsection{Penelitian Terdahulu}
+
+Berdasarkan hasil penelusuran, terdapat dua penelitian terdahulu yang relevan dengan topik ini, yaitu:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Andryadi dan Nazril (2026)} dalam penelitian berjudul \emph{"Penggunaan View dan Stored Procedure MySQL untuk Penyederhanaan Logika Bisnis pada Aplikasi Manajemen Inventori"} menyimpulkan bahwa migrasi logika bisnis ke dalam \emph{Stored Procedure} mampu mengenkapsulasi proses mutasi barang dalam satu transaksi atomik, sehingga efektif mencegah anomali data. Penelitian ini juga menunjukkan bahwa sentralisasi logika pada basis data dapat menyederhanakan kode aplikasi dan meningkatkan konsistensi sistem \cite{andryadi2026}.
+  \item \textbf{Aidjili (2025)} dalam penelitian berjudul \emph{"Implementasi Trigger dan View untuk Mendukung Otomatisasi Pengolahan Data pada Sistem Informasi"} menjelaskan bahwa pemanfaatan \emph{Trigger} mampu mengotomatiskan pembaruan data antar tabel tanpa harus menuliskan seluruh logika pada \emph{source code} aplikasi. Hasil penelitian menunjukkan bahwa penerapan \emph{Trigger} dapat menekan jumlah \emph{listing program}, meminimalisir \emph{human error}, serta menjamin keakuratan data pada tiap tabel yang terlibat \cite{aidjili2025}.
+\end{enumerate}
+
+Kedua penelitian di atas menjadi landasan kuat bagi penulis untuk mengimplementasikan kombinasi \emph{Trigger} dan \emph{Stored Procedure} pada sistem manajemen perlengkapan dengan fokus khusus pada proses transaksi peminjaman dan pengembalian barang.
+
+% ══════════════════════════════════════════════════════════════
+\section{Metodologi Penelitian}
+% ══════════════════════════════════════════════════════════════
+
+\subsection{Metode Pengembangan Sistem}
+Penelitian ini menggunakan metode pengembangan sistem \emph{Waterfall}. Metode ini dipilih karena tahapan pengembangannya bersifat sistematis, terurut, dan mudah diterapkan pada proyek skala kecil hingga menengah seperti perancangan sistem berbasis basis data \cite{andryadi2026, aidjili2025}. Tahapan \emph{Waterfall} yang digunakan meliputi:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Analisis Kebutuhan (\emph{Requirement Analysis})} – Mengidentifikasi kebutuhan pengguna terkait pengelolaan barang, peminjaman, pengembalian, stok, dan riwayat transaksi.
+  \item \textbf{Perancangan Sistem (\emph{System Design})} – Merancang skema basis data, relasi antar tabel, \emph{Entity Relationship Diagram} (ERD), serta perancangan \emph{Stored Procedure} dan \emph{Trigger}.
+  \item \textbf{Implementasi (\emph{Implementation})} – Membangun aplikasi web, menerapkan \emph{Stored Procedure} ke dalam MySQL, serta mengintegrasikannya dengan \emph{backend} Node.js/Express melalui \texttt{sequelize.query()}.
+  \item \textbf{Pengujian (\emph{Testing})} – Melakukan pengujian fungsional dengan skenario peminjaman, pengembalian, penolakan saat stok tidak mencukupi, serta penolakan saat barang dikembalikan dua kali.
+  \item \textbf{Pemeliharaan (\emph{Maintenance})} – Melakukan evaluasi dan perbaikan berdasarkan hasil pengujian untuk memastikan sistem berjalan sesuai perancangan.
+\end{enumerate}
+
+\subsection{Alat dan Bahan Penelitian}
+Adapun alat dan teknologi yang digunakan dalam pengembangan sistem ini adalah:
+
+\begin{table}[H]
+\centering
+\caption{Alat dan Teknologi yang Digunakan}
+\begin{tabular}{p{4cm}p{10cm}}
+\toprule
+\textbf{Perangkat/Teknologi} & \textbf{Kegunaan} \\
+\midrule
+MySQL 8.0 & Sistem Manajemen Basis Data Relasional (\emph{RDBMS}) \\
+Node.js \& Express.js & Pengembangan \emph{Backend} REST API \\
+React.js \& Tailwind CSS & Pengembangan \emph{Frontend} berbasis web \\
+Sequelize ORM & Pemetaan objek-relasional dan eksekusi \emph{query} ke basis data \\
+Docker Compose & Lingkungan pengembangan (MySQL) \\
+Visual Studio Code & \emph{Integrated Development Environment} (IDE) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════
+\section{Perancangan dan Implementasi \emph{Trigger} dan \emph{Stored Procedure}}
+% ══════════════════════════════════════════════════════════════
+
+\subsection{Analisis Kebutuhan Transaksi}
+Pada sistem ini, terdapat dua proses utama yang berdampak langsung terhadap perubahan stok barang, yaitu:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Peminjaman Barang} – Saat transaksi peminjaman berhasil, stok barang berkurang sejumlah yang dipinjam, data peminjaman tercatat pada tabel \texttt{loans} dengan status \texttt{borrowed}, serta riwayat transaksi tercatat pada tabel \texttt{transactions} dengan tipe \texttt{check\_out}.
+  \item \textbf{Pengembalian Barang} – Saat barang dikembalikan, stok barang bertambah kembali, tanggal pengembalian (\texttt{returnDate}) dan status (\texttt{returned} atau \texttt{overdue}) diperbarui pada tabel \texttt{loans}, serta riwayat transaksi tercatat pada tabel \texttt{transactions} dengan tipe \texttt{check\_in}.
+\end{enumerate}
+
+Apabila seluruh rangkaian proses di atas dikerjakan secara terpisah di \emph{application layer}, terdapat risiko kegagalan di salah satu \emph{query} yang dapat menyebabkan ketidaksesuaian antara stok barang, data peminjaman, dan riwayat transaksi. Oleh karena itu, dibutuhkan enkapsulasi logika ke dalam basis data \cite{andryadi2026}.
+
+\subsection{Perancangan \emph{Stored Procedure}}
+
+Penulis menerapkan dua buah \emph{Stored Procedure} pada basis data \texttt{inventory\_db}, yaitu:
+
+\subsubsection{\texttt{sp\_buat\_peminjaman}}
+Prosedur ini bertanggung jawab atas seluruh proses pembuatan peminjaman barang. Parameter yang digunakan antara lain \texttt{p\_itemId}, \texttt{p\_userId}, \texttt{p\_borrowerName}, \texttt{p\_borrowerPhone}, \texttt{p\_quantity}, \texttt{p\_loanDate}, \texttt{p\_dueDate}, dan \texttt{p\_notes}. 
+
+Langkah kerja prosedur ini adalah:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Mengunci baris data barang menggunakan \texttt{SELECT ... FOR UPDATE} untuk mencegah \emph{race condition}.
+  \item Melakukan validasi keberadaan barang, jumlah peminjaman ($> 0$), serta kecukupan stok (\texttt{stock >= quantity}).
+  \item Apabila tidak memenuhi validasi, prosedur akan menghentikan eksekusi dengan \texttt{SIGNAL SQLSTATE '45000'} beserta pesan kesalahan yang sesuai.
+  \item Menjalankan seluruh operasi dalam blok transaksi dengan \texttt{START TRANSACTION}.
+  \item Melakukan \texttt{INSERT} ke tabel \texttt{loans}, \texttt{UPDATE} pengurangan stok pada tabel \texttt{items}, dan \texttt{INSERT} pencatatan \texttt{check\_out} pada tabel \texttt{transactions}.
+  \item Jika seluruh proses berhasil, dilakukan \texttt{COMMIT}. Apabila terjadi \emph{exception}, \texttt{ROLLBACK} akan dijalankan secara otomatis melalui \texttt{DECLARE EXIT HANDLER FOR SQLEXCEPTION}.
+\end{enumerate}
+
+\subsubsection{\texttt{sp\_kembalikan\_barang}}
+Prosedur ini menangani proses pengembalian barang dengan parameter \texttt{p\_loanId} dan \texttt{p\_userId}. Proses yang dilakukan adalah:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Mengambil dan mengunci data peminjaman yang bersangkutan menggunakan \texttt{SELECT ... FOR UPDATE}.
+  \item Melakukan validasi: peminjaman harus ditemukan dan belum pernah dikembalikan (\texttt{returnDate IS NULL}).
+  \item Menentukan status pengembalian berdasarkan perbandingan tanggal pengembalian (\texttt{CURDATE()}) dengan tanggal jatuh tempo (\texttt{dueDate}). Apabila dikembalikan melewati tenggat, status akan diubah menjadi \texttt{overdue}, selainnya menjadi \texttt{returned}.
+  \item Memperbarui tabel \texttt{loans} (\texttt{returnDate} dan \texttt{status}), menambah stok pada tabel \texttt{items}, serta mencatat transaksi \texttt{check\_in} pada tabel \texttt{transactions}.
+  \item Seluruh proses dibungkus dalam transaksi atomik dengan mekanisme \emph{rollback} apabila terjadi kesalahan.
+\end{enumerate}
+
+Dengan pendekatan ini, seluruh operasi transaksi terpusat, terjamin atomisitasnya, serta risiko inkonsistensi data dapat diminimalisir \cite{andryadi2026}.
+
+\subsection{Perancangan \emph{Trigger}}
+Meskipun logika utama dikelola melalui \emph{Stored Procedure}, penulis juga mempertimbangkan penerapan \emph{Trigger} sebagai lapisan pengaman (\emph{safety net}). \emph{Trigger} dapat dirancang untuk aktif pada saat terjadi perubahan pada tabel \texttt{loans}, misalnya \texttt{AFTER INSERT} atau \texttt{AFTER UPDATE}. 
+
+Jika ada pihak yang melakukan manipulasi data secara langsung melalui \emph{SQL client} di luar aplikasi web (bukan melalui \emph{endpoint} API), \emph{Trigger} tetap dapat menjalankan otomatisasi yang relevan untuk menjaga konsistensi stok dan riwayat transaksi. Namun, perlu diperhatikan bahwa \emph{Trigger} tidak memiliki akses langsung terhadap konteks sesi HTTP seperti \texttt{req.user.id}. Oleh karena itu, untuk kasus ini, \emph{Stored Procedure} dinilai lebih sesuai dibandingkan memindahkan seluruh logika ke \emph{Trigger} \cite{aidjili2025}.
+
+Berdasarkan pertimbangan di atas, implementasi pada proyek ini lebih berfokus pada penggunaan \emph{Stored Procedure}, dengan \emph{Trigger} diposisikan sebagai mekanisme pengaman opsional yang dapat dikembangkan lebih lanjut.
+
+\subsection{Integrasi dengan Aplikasi Web}
+Untuk mengintegrasikan \emph{Stored Procedure} ke dalam aplikasi, \emph{backend} memanggilnya melalui \texttt{sequelize.query()} dengan perintah \texttt{CALL sp\_buat\_peminjaman(...)} dan \texttt{CALL sp\_kembalikan\_barang(...)}. \emph{Controller} pada sisi aplikasi tetap bertanggung jawab atas validasi \emph{input} dari pengguna serta otorisasi melalui \emph{middleware} \emph{JWT}. Sementara itu, seluruh validasi bisnis yang bersifat kritikal terhadap integritas stok dan transaksi dikelola langsung oleh \emph{Stored Procedure} di level basis data \cite{andryadi2026}.
+
+% ══════════════════════════════════════════════════════════════
+\section{Penutup}
+% ══════════════════════════════════════════════════════════════
+
+\subsection{Kesimpulan}
+Berdasarkan perancangan yang telah diuraikan, dapat ditarik beberapa kesimpulan sebagai berikut:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Sistem Informasi Manajemen Perlengkapan berbasis web dapat dirancang untuk mendigitalisasi proses peminjaman, pengembalian, dan pemantauan stok barang secara terpusat.
+  \item Penerapan \emph{Stored Procedure} (\texttt{sp\_buat\_peminjaman} dan \texttt{sp\_kembalikan\_barang}) mampu mengenkapsulasi seluruh rangkaian transaksi ke dalam satu unit yang atomik, sehingga pengurangan/penambahan stok, pencatatan peminjaman, dan pencatatan riwayat transaksi dapat berjalan secara konsisten.
+  \item Penggunaan \emph{Trigger} berpotensi berperan sebagai mekanisme otomatisasi dan pengaman integritas data, terutama untuk menjaga konsistensi apabila terjadi manipulasi data langsung pada basis data.
+  \item Dengan memindahkan logika transaksi kritikal ke lapisan basis data, sistem menjadi lebih tangguh dalam menjamin integritas data, meminimalisir risiko anomali, serta lebih terjaga konsistensinya dibandingkan hanya mengandalkan logika pada \emph{application layer}.
+\end{enumerate}
+
+\subsection{Saran}
+Bagi pengembangan selanjutnya, penulis memberikan beberapa saran sebagai berikut:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Pengembangan \emph{Trigger} lebih lanjut:} Dapat dikembangkan \emph{Trigger} terbatas sebagai lapisan pengaman tanpa menimbulkan duplikasi logika dengan \emph{Stored Procedure} yang telah ada.
+  \item \textbf{Pencatatan Audit:} Dapat ditambahkan tabel \texttt{audit\_log} yang diisi secara otomatis melalui \emph{Trigger} untuk merekam aktivitas penting pada basis data.
+  \item \textbf{Pengujian Beban:} Perlu dilakukan pengujian performa (\emph{stress testing}) untuk melihat efektivitas penggunaan \emph{Stored Procedure} pada skala data transaksi yang lebih besar.
+  \item \textbf{Dokumentasi Database:} Sebaiknya seluruh definisi \emph{Trigger} dan \emph{Stored Procedure} selalu disertakan dalam file \texttt{database.sql} agar mudah direplikasi pada lingkungan pengembangan maupun produksi.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════
+\newpage
+\section*{DAFTAR PUSTAKA}
+\addcontentsline{toc}{section}{Daftar Pustaka}
+
+\begin{thebibliography}{99}
+
+\bibitem{andryadi2026}
+Andryadi, A. A. \& Nazril, S. (2026). Penggunaan \emph{View} dan \emph{Stored Procedure} MySQL untuk Penyederhanaan Logika Bisnis pada Aplikasi Manajemen Inventori. \emph{Journal of Integrated Engineering and Applied Technology}, 1(1), 27--39. Tersedia di: \url{https://journalndcendekia.ransel.in/index.php/jieat/article/view/34}
+
+\bibitem{aidjili2025}
+Aidjili, M. (2025). Implementasi \emph{Trigger} dan \emph{View} untuk Mendukung Otomatisasi Pengolahan Data pada Sistem Informasi. \emph{KOMITEK: Jurnal Ilmiah Komputer \& Informatika}. Tersedia di: \url{https://penerbitadm.pubmedia.id/index.php/KOMITEK/article/view/3940}
+
+\bibitem{mysql}
+Oracle. (2024). \emph{MySQL 8.0 Reference Manual: Stored Objects}. Tersedia di: \url{https://dev.mysql.com/doc/refman/8.0/en/stored-objects.html}
+
+\bibitem{connolly}
+Connolly, T. M. \& Begg, C. E. (2015). \emph{Database Systems: A Practical Approach to Design, Implementation, and Management} (6th ed.). Boston: Pearson Education.
+
+\end{thebibliography}
+
+% ══════════════════════════════════════════════════════════════
+\newpage
+\section*{LAMPIRAN}
+\addcontentsline{toc}{section}{Lampiran}
+
+\subsection*{Lampiran 1. Struktur Tabel Utama yang Terlibat Transaksi}
+
+Tabel-tabel yang berperan dalam proses peminjaman dan pengembalian barang adalah \texttt{items}, \texttt{loans}, \texttt{transactions}, dan \texttt{users}.
+
+\subsection*{Lampiran 2. Pemanggilan \emph{Stored Procedure} dari \emph{Backend}}
+
+Berikut contoh pemanggilan \emph{Stored Procedure} pada \emph{controller} Node.js:
+
+\begin{lstlisting}[caption=Pemanggilan sp\_buat\_peminjaman pada loanController.js]
+await sequelize.query(
+  'CALL sp\_buat\_peminjaman(?, ?, ?, ?, ?, ?, ?, ?)',
+  {
+    replacements: [itemId, userId, borrowerName, borrowerPhone || null, qty, loanDate, dueDate, notes || null],
+  }
+);
+\end{lstlisting}
+
+\begin{lstlisting}[caption=Pemanggilan sp\_kembalikan\_barang pada loanController.js]
+await sequelize.query('CALL sp\_kembalikan\_barang(?, ?)', {
+  replacements: [req.params.id, userId],
+});
+\end{lstlisting}
+
+\subsection*{Lampiran 3. Alur Transaksi dengan \emph{Stored Procedure}}
+
+\begin{enumerate}[label=\arabic*.]
+  \item Pengguna melakukan permintaan peminjaman melalui \emph{form} pada aplikasi web.
+  \item \emph{Backend} melakukan validasi \emph{input} dan otorisasi JWT.
+  \item \emph{Backend} memanggil \texttt{CALL sp\_buat\_peminjaman(...)} ke basis data MySQL.
+  \item \emph{Stored Procedure} melakukan validasi stok, mengunci baris data, menjalankan seluruh operasi dalam transaksi atomik, kemudian melakukan \texttt{COMMIT}.
+  \item Apabila pengembalian dilakukan, \emph{backend} memanggil \texttt{CALL sp\_kembalikan\_barang(...)} yang akan memperbarui status peminjaman, menambah stok, serta mencatat \texttt{check\_in} secara otomatis.
+  \item Riwayat transaksi dapat dilihat pada menu \emph{"Riwayat Peminjaman"} yang bersumber dari tabel \texttt{transactions}.
+\end{enumerate}
+
+\end{document}

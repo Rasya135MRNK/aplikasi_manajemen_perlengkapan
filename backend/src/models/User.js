@@ -29,6 +29,8 @@ const User = sequelize.define('User', {
     defaultValue: true,
   },
 }, {
+  tableName: 'users',
+  freezeTableName: true,
   hooks: {
     beforeCreate: async (user) => {
       user.password = await bcrypt.hash(user.password, 10);

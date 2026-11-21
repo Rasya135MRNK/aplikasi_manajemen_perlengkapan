@@ -1,6 +1,7 @@
 flowchart LR
     Admin[Admin]
     Waha[Waha / WhatsApp Gateway]
+    Timer[Waktu / Timer]
 
     P1((1.0<br/>Autentikasi))
     P2((2.0<br/>Kelola Barang<br/>& Kategori))
@@ -25,20 +26,24 @@ flowchart LR
     P2 -- "Simpan / ubah / hapus kategori" --> D3
     P2 -- "Daftar barang & kategori" --> Admin
 
-    Admin -- "Data peminjaman" --> P3
+    Admin -- "Data peminjaman + userId" --> P3
+    P3 -- "Baca user aktif" --> D1
     P3 -- "Cek stok" --> D2
     P3 -- "Simpan peminjaman (borrowed)" --> D4
     P3 -- "Kurangi stok" --> D2
-    P3 -- "Catat transaksi check_out" --> D5
+    P3 -- "Catat transaksi check_out (userId)" --> D5
 
-    Admin -- "Proses pengembalian" --> P4
+    Admin -- "Proses pengembalian + userId" --> P4
+    P4 -- "Baca user aktif" --> D1
     P4 -- "Update status (returned / overdue)" --> D4
     P4 -- "Tambah stok" --> D2
-    P4 -- "Catat transaksi check_in" --> D5
+    P4 -- "Catat transaksi check_in (userId)" --> D5
 
-    P5 -. "Pemicu periodik (30 menit)" .-> P5
+    Timer -. "Pemicu periodik (30 menit)" .-> P5
+    P5 -- "Baca user aktif (nomor WA)" --> D1
     P5 -- "Baca barang stok menipis" --> D2
     P5 -- "Baca peminjaman terlambat" --> D4
+    P5 -- "Cek notifikasi 24 jam terakhir" --> D6
     P5 -- "Pesan notifikasi" --> Waha
     Waha -. "Kirim pesan WhatsApp" .-> Admin
     P5 -- "Simpan log notifikasi" --> D6
@@ -50,3 +55,5 @@ flowchart LR
     P6 -- "Baca data" --> D5
     P6 -- "Baca data" --> D6
     P6 -- "Ringkasan & laporan" --> Admin
+
+    style Timer fill:#dc2626,color:#fff,stroke:#b91c1c,stroke-width:2px

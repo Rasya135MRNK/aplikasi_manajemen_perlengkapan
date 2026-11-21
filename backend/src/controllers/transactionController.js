@@ -16,7 +16,7 @@ exports.index = async (req, res) => {
     const { rows, count } = await Transaction.findAndCountAll({
       where,
       include: [
-        { model: Item, attributes: ['id', 'name', 'sku'] },
+        { model: Item, attributes: ['id', 'name'] },
       ],
       limit: parseInt(limit),
       offset,

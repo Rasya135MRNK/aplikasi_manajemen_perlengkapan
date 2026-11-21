@@ -6,11 +6,6 @@ const Item = sequelize.define('Item', {
     type: DataTypes.STRING(150),
     allowNull: false,
   },
-  sku: {
-    type: DataTypes.STRING(50),
-    allowNull: true,
-    unique: true,
-  },
   categoryId: {
     type: DataTypes.INTEGER,
     allowNull: false,

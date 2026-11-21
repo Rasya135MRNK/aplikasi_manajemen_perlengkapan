@@ -19,8 +19,14 @@ Transaction.belongsTo(Item, { foreignKey: 'itemId' });
 Item.hasMany(Loan, { foreignKey: 'itemId' });
 Loan.belongsTo(Item, { foreignKey: 'itemId' });
 
+User.hasMany(Loan, { foreignKey: 'userId' });
+Loan.belongsTo(User, { foreignKey: 'userId' });
+
 Item.hasMany(Notification, { foreignKey: 'itemId' });
 Notification.belongsTo(Item, { foreignKey: 'itemId' });
+
+User.hasMany(Notification, { foreignKey: 'userId' });
+Notification.belongsTo(User, { foreignKey: 'userId' });
 
 module.exports = {
   sequelize,

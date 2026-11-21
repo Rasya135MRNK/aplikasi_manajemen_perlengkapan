@@ -110,7 +110,7 @@ export default function Loans() {
                     </span>
                   </td>
                   <td className="p-3 text-center">
-                    {l.status === 'borrowed' && (
+                    {(l.status === 'borrowed' || l.status === 'overdue') && (
                       <button onClick={() => handleReturn(l.id)}
                         className="text-green-600 hover:text-green-800 text-xs">
                         Kembalikan

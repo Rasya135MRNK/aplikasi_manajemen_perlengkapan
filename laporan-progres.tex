@@ -83,7 +83,9 @@
     \begin{flushleft}
       \textbf{Dibuat Oleh:\\[0.3cm]}
       Muhammad Rasya Naufal Khadafi\\
-      462025611050\\
+      462025611050\\[0.3cm]
+      Baso Akbar\\
+      462025611066\\
       Teknik Informatika --- 3 --- A3
     \end{flushleft}
   \end{minipage}
@@ -294,6 +296,7 @@ updatedAt & DATE         & Waktu diubah        & Auto\\
 \midrule
 id            & INTEGER      & ID peminjaman       & PK, Auto Increment\\
 itemId        & INTEGER      & ID barang           & NOT NULL, FK\\
+userId        & INTEGER      & ID admin yang membuat & NULLABLE, FK\\
 borrowerName  & STRING(150)  & Nama peminjam       & NOT NULL\\
 borrowerPhone & STRING(20)   & No. HP peminjam     & NULLABLE\\
 quantity      & INTEGER      & Jumlah dipinjam     & NOT NULL, min: 1\\
@@ -319,6 +322,7 @@ updatedAt     & DATE         & Waktu diubah        & Auto\\
 \midrule
 id        & INTEGER      & ID notifikasi       & PK, Auto Increment\\
 itemId    & INTEGER      & ID barang           & NOT NULL, FK\\
+userId    & INTEGER      & ID penerima notifikasi & NULLABLE, FK\\
 type      & ENUM         & Jenis notifikasi    & 'low\_stock' / 'overdue\_loan'\\
 message   & TEXT         & Pesan notifikasi    & NOT NULL\\
 recipient & STRING(20)   & No. tujuan WA       & NULLABLE\\
@@ -343,6 +347,8 @@ Relasi antar entitas dalam sistem ini didefinisikan sebagai berikut:
 \textbf{Entitas A} & \textbf{Relasi} & \textbf{Entitas B}\\
 \midrule
 User      & 1 : N  & Transaction\\
+User      & 1 : N  & Loan\\
+User      & 1 : N  & Notification\\
 Category  & 1 : N  & Item\\
 Item      & 1 : N  & Transaction\\
 Item      & 1 : N  & Loan\\
@@ -355,7 +361,8 @@ Item      & 1 : N  & Notification\\
 Penjelasan relasi:
 \begin{itemize}[label=\textbullet]
   \item Satu \textbf{User} dapat melakukan banyak \textbf{Transaction},
-        namun setiap Transaction hanya dilakukan oleh satu User.
+        \textbf{Loan}, dan \textbf{Notification}, namun setiap
+        Transaction, Loan, dan Notification hanya dilakukan oleh satu User.
   \item Satu \textbf{Category} dapat memiliki banyak \textbf{Item},
         namun setiap Item hanya berada dalam satu Category.
   \item Satu \textbf{Item} dapat memiliki banyak \textbf{Transaction},
@@ -485,7 +492,6 @@ CREATE TABLE categories (
 CREATE TABLE items (
   id          INT           NOT NULL AUTO_INCREMENT,
   name        VARCHAR(150)  NOT NULL,
-  sku         VARCHAR(50)   DEFAULT NULL UNIQUE,
   categoryId  INT           NOT NULL,
   description TEXT          DEFAULT NULL,
   stock       INT           DEFAULT 0,
@@ -523,6 +529,7 @@ CREATE TABLE transactions (
 CREATE TABLE loans (
   id            INT           NOT NULL AUTO_INCREMENT,
   itemId        INT           NOT NULL,
+  userId        INT           DEFAULT NULL,
   borrowerName  VARCHAR(150)  NOT NULL,
   borrowerPhone VARCHAR(20)   DEFAULT NULL,
   quantity      INT           NOT NULL,
@@ -535,7 +542,8 @@ CREATE TABLE loans (
   createdAt     DATETIME      NOT NULL,
   updatedAt     DATETIME      NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (itemId) REFERENCES items(id)
+  FOREIGN KEY (itemId) REFERENCES items(id),
+  FOREIGN KEY (userId) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 \end{lstlisting}
 
@@ -545,6 +553,7 @@ CREATE TABLE loans (
 CREATE TABLE notifications (
   id         INT           NOT NULL AUTO_INCREMENT,
   itemId     INT           NOT NULL,
+  userId     INT           DEFAULT NULL,
   type       ENUM('low_stock','overdue_loan') NOT NULL,
   message    TEXT          NOT NULL,
   recipient  VARCHAR(20)   DEFAULT NULL,
@@ -555,7 +564,8 @@ CREATE TABLE notifications (
   createdAt  DATETIME      NOT NULL,
   updatedAt  DATETIME      NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (itemId) REFERENCES items(id)
+  FOREIGN KEY (itemId) REFERENCES items(id),
+  FOREIGN KEY (userId) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 \end{lstlisting}
 
@@ -816,24 +826,24 @@ Halaman Login &
 Manajemen Pengguna &
   Aktifkan halaman \texttt{/users} untuk menampilkan daftar
   pengguna serta fitur tambah dan ubah status aktif/nonaktif &
-  \color{orange}Selesai\\
+  \color{blue}Rencana\\
 Ekspor Laporan PDF &
   Tambahkan opsi cetak laporan dalam format PDF sebagai
   pelengkap ekspor CSV yang sudah ada &
-  \color{orange}Selesai\\
+  \color{blue}Rencana\\
 Notifikasi WebSocket &
   Ganti mekanisme \emph{polling} 30 detik dengan koneksi
   \emph{real-time} WebSocket untuk notifikasi yang lebih
   responsif &
-  \color{orange}Selesai\\
+  \color{blue}Rencana\\
 Seed Data Otomatis &
   Buat script \emph{seeder} yang mengisi data awal (user
   default, kategori, contoh barang) saat aplikasi pertama
   kali dijalankan &
-  \color{orange}Selesai\\
+  \color{blue}Rencana\\
 \bottomrule
 \end{tabular}
-\caption{Target Penyelesaian Fitur Sebelum UAS}
+\caption{Rencana Pengembangan Fitur}
 \end{table}
 
 Dengan menyelesaikan target-target di atas, diharapkan aplikasi

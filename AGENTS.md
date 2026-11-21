@@ -92,13 +92,19 @@
 - **Topik**: "Implementasi Arsitektur MySQL pada Sistem Pendataan Inventaris Perlengkapan Menggunakan Metode Benchmarking Sistem Manajemen Aset Existing"
 - **Penulis**: Muhammad Rasya Naufal Khadafi, Rajendra Arga, Baso Akbar, Fardan — Teknik Informatika, Universitas Darussalam Gontor
 - **Struktur**: Abstrak (ID+EN) → 1 Pendahuluan → 2 Tinjauan Pustaka → 3 Metode (benchmarking Snipe-IT/Odoo/Sortly) → 4 Hasil & Pembahasan (4.1 kebutuhan, 4.2 arsitektur, 4.3 UML, 4.4 ERD, 4.5 UI, 4.6 Pengujian) → 5 Kesimpulan & Saran → Daftar Pustaka
-- **Diagram**: `diagrams/erd-pendataan.{mmd,png}`, `diagrams/diagram-usecase.{mmd,png}`, `diagrams/diagram-activity.{mmd,png}` — render Mermaid via mermaid-cli
+- **Diagram**: `diagrams/erd-pendataan.{mmd,png}`, `diagrams/diagram-usecase.{mmd,png}`, `diagrams/diagram-activity.{mmd,png}`, `diagrams/diagram-waterfall.{mmd,png}` (SDLC) — render Mermaid via mermaid-cli
 - **Screenshot UI**: `jurnal-screenshots/*.png` (9 halaman: dashboard, items, item-add, categories, loans, loan-add, riwayat, notifications, reports)
 - **Compile PDF**: `~/.local/bin/tectonic jurnal-uts-baso.tex`
 - **Generate DOCX**: `~/.local/bin/pandoc jurnal-uts-baso.tex -o jurnal-uts-baso.docx --extract-media=media` (gambar di-extract ke folder `media/`)
 - **Pengujian**: sub-bab 4.6 = black box testing 16 skenario terhadap API nyata (semua Lulus, data uji dibersihkan)
 - **Width gambar** (sudah disesuaikan agar tidak overflow, mengikuti `jurnal-uts-baso-dikit lagi fix.pdf` hasil edit Google Docs): usecase `0.62`, activity `0.55`, erd `0.92`, screenshot UI `0.88` (\textwidth)
 - **Catatan**: `jurnal-uts-baso-dikit lagi fix.pdf` = versi yang user perbaiki manual di Google Docs (diagram diperkecil); jangan ditimpa
+
+## Rangkuman & Slide Presentasi (Sidang)
+- **File**: `rangkuman-jurnal.md` (sumber), `rangkuman-jurnal.docx` (via pandoc), `slide-jurnal.pptx` (20 slide 16:9, speaker notes per slide)
+- **Rangkuman**: penjelasan per bab (Abstrak, 1–5), poin bicara, prediksi pertanyaan + jawaban, Lampiran peta slide (20 slide)
+- **Slide**: cover → outline → abstrak/tujuan → latar belakang & gap → tinjauan pustaka → metode (benchmarking, waterfall) → arsitektur → UML (usecase, activity) → ERD → kebutuhan fungsional → 9 UI screenshots → pengujian → kesimpulan/saran → penutup
+- **Generate PPTX**: `python3 /tmp/opencode/build_slides.py` (python-pptx 1.0.2 diinstall via `pip install --user --break-system-packages python-pptx`; script sementara di `/tmp`, belum masuk repo)
 
 ## GitHub
 - **Repo**: https://github.com/Rasya135MRNK/aplikasi_manajemen_perlengkapan

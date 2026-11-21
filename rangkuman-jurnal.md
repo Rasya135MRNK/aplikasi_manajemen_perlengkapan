@@ -124,23 +124,23 @@ Fokus utama, kompleksitas setup, check-in/out, auto-reorder, foto barang, notifi
 - Produksi: Docker + Nginx.
 
 ### 4.3 UML
-- **Use Case Diagram**: 2 aktor — Admin (CRUD barang/kategori, peminjaman, pengembalian, riwayat, laporan, tandai notifikasi) & Sistem (kirim notifikasi WA stok menipis + terlambat).
-- **Activity Diagram**: alur peminjaman — cek stok → pinjam → stok berkurang → transaksi check-out → jika lewat jatuh tempo kirim notifikasi → kembali → stok bertambah → transaksi check-in.
+- **Use Case Diagram**: 2 aktor — Admin & Pengguna. Admin: Login (JWT), CRUD barang/kategori, buat peminjaman, proses pengembalian, lihat riwayat, lihat laporan, tandai notifikasi. Pengguna: buat peminjaman, proses pengembalian, lihat riwayat. Notifikasi WA stok menipis + terlambat dikirim otomatis sebagai layanan internal (bukan aktor "Sistem").
+- **Activity Diagram**: alur peminjaman — cek stok → pinjam → stok berkurang → transaksi check-out → jika belum dikembalikan & belum jatuh tempo, menunggu; jika lewat jatuh tempo kirim notifikasi WA + status `overdue`; kembali → stok bertambah → transaksi check-in (status terlambat bila lewat jatuh tempo).
 
 ### 4.4 ERD (6 tabel)
 `users`, `categories`, `items`, `transactions`, `loans`, `notifications`.
-- Relasi: categories 1-N items; items 1-N transactions/loans/notifications; users 1-N transactions.
+- Relasi: categories 1-N items; items 1-N transactions/loans/notifications; users 1-N transactions/loans/notifications (tiap transaksi, peminjaman, dan notifikasi menyimpan `userId`).
 - Tujuan: mencegah redundansi, menjaga integritas riwayat.
 
 ### 4.5 DFD (Context Diagram & Level 1)
 Dibuat dari implementasi nyata sistem (2 gambar):
-- **Context Diagram (Level 0)** — `diagrams/diagram-dfd-context.png`: 1 proses "Sistem Manajemen Perlengkapan", 2 entitas eksternal (Admin, Waha/WhatsApp Gateway). Admin → sistem (kredensial, data barang/kategori, peminjaman, pengembalian, permintaan laporan); sistem → Admin (token JWT, daftar barang, riwayat, laporan, notifikasi); sistem → Waha (pesan notifikasi); Waha → Admin (WhatsApp).
+- **Context Diagram (Level 0)** — `diagrams/diagram-dfd-context.png`: 1 proses "Sistem Manajemen Perlengkapan", 3 entitas eksternal (Admin, Waha/WhatsApp Gateway, Waktu/Timer). Admin → sistem (kredensial, data barang/kategori, peminjaman, pengembalian, permintaan laporan); sistem → Admin (token JWT, daftar barang, riwayat, laporan, notifikasi); sistem → Waha (pesan notifikasi); Waha → Admin (WhatsApp); Timer → sistem (pemicu periodik 30 menit).
 - **DFD Level 1** — `diagrams/diagram-dfd-level1.png`: 6 proses + 6 data store:
   - `1.0 Autentikasi` ↔ D1 Users (verifikasi + token JWT)
   - `2.0 Kelola Barang & Kategori` ↔ D2 Items, D3 Categories (CRUD + foto)
-  - `3.0 Peminjaman` → cek stok D2 → simpan ke D4 Loans → kurangi stok D2 → transaksi `check_out` D5
-  - `4.0 Pengembalian` → update status D4 Loans → tambah stok D2 → transaksi `check_in` D5
-  - `5.0 Notifikasi Otomatis` (pemicu 30 menit) → baca stok menipis D2 & terlambat D4 → kirim WA ke Waha → log ke D6 Notifications
+  - `3.0 Peminjaman` → baca user aktif D1 (userId) → cek stok D2 → simpan ke D4 Loans → kurangi stok D2 → transaksi `check_out` D5
+  - `4.0 Pengembalian` → baca user aktif D1 (userId) → update status D4 Loans → tambah stok D2 → transaksi `check_in` D5
+  - `5.0 Notifikasi Otomatis` (dipicu entitas eksternal Timer tiap 30 menit) → baca nomor WA user D1, stok menipis D2, terlambat D4, cek dedup 24 jam D6 → kirim WA ke Waha → log ke D6 Notifications
   - `6.0 Dashboard & Laporan` → baca D2–D6 → ringkasan/laporan ke Admin
 
 **Poin bicara:**
@@ -149,28 +149,28 @@ Dibuat dari implementasi nyata sistem (2 gambar):
 
 **Prediksi pertanyaan:**
 - *"Apa bedanya DFD dengan ERD / Use Case?"* → ERD = struktur statis data; Use Case = siapa melakukan apa; DFD = kemana data mengalir antar proses, penyimpanan, dan entitas eksternal.
-- *"Di mana notifikasi WA muncul di DFD?"* → Proses 5.0 membaca D2 (stok menipis) dan D4 (terlambat), mengirim ke entitas eksternal Waha, lalu log tersimpan ke D6 Notifications.
+- *"Di mana notifikasi WA muncul di DFD?"* → Proses 5.0 dipicu Timer membaca D1 (nomor WA user), D2 (stok menipis), dan D4 (terlambat), mengirim ke entitas eksternal Waha, lalu log tersimpan ke D6 Notifications.
 
 ### 4.6 Implementasi UI (9 halaman)
 Dashboard, daftar barang, tambah barang (dengan foto), kategori, daftar peminjaman, buat peminjaman, riwayat peminjaman, notifikasi, laporan.
 
-### 4.7 Pengujian (Black Box, 16 skenario)
-- Autentikasi: login salah ditolak (401).
+### 4.7 Pengujian (Black Box, 18 skenario)
+- Autentikasi: login salah ditolak (401); login valid → token JWT (200); akses API tanpa token ditolak (401 "Authentication required").
 - Barang/kategori: CRUD, kategori duplikat ditolak, barang tanpa foto ditolak.
 - Peminjaman: melebihi stok ditolak; valid berhasil; stok 5→3; transaksi check-out otomatis.
-- Pengembalian: stok 3→5; transaksi check-in; pengembalian ganda ditolak ("Item already returned").
+- Pengembalian: tepat waktu stok 3→5; **pinjaman `overdue` tetap bisa dikembalikan**; transaksi check-in; pengembalian ganda ditolak ("Item already returned").
 - Dashboard, laporan, notifikasi: berhasil dimuat.
-- **Hasil: 16/16 Lulus.**
+- **Hasil: 18/18 Lulus.**
 
 **Poin bicara:**
 - Jelaskan **alur data end-to-end**: dari barang ditambahkan → dipinjam → dikembalikan → tercatat otomatis.
-- Soroti 2 fitur pembeda: **transaksi otomatis** dan **notifikasi WhatsApp**.
+- Soroti 3 hal pembeda: **autentikasi JWT wajib**, **transaksi otomatis**, dan **notifikasi WhatsApp**.
 - Tutup dengan hasil pengujian: "semua skenario lulus, sistem siap pakai".
 
 **Prediksi pertanyaan:**
 - *"Bagaimana sistem tahu barang terlambat?"* → Scheduler berjalan tiap 30 menit, memeriksa loan dengan status `borrowed` dan `dueDate` sudah lewat, lalu mengirim WA.
 - *"Apa itu transaksi check-out/check-in?"* → Check-out = barang keluar saat dipinjam; check-in = barang masuk saat dikembalikan; keduanya tercatat otomatis sebagai riwayat.
-- *"Bagaimana cara cegah pengembalian ganda?"* → Guard di controller: jika status loan bukan `borrowed`, kembalikan error 400 "Item already returned".
+- *"Bagaimana cara cegah pengembalian ganda?"* → Guard di controller: jika loan sudah memiliki `returnDate`, kembalikan error 400 "Item already returned" (tetap mengizinkan pengembalian pinjaman `overdue` yang belum dikembalikan).
 - *"Kenapa foto wajib?"* → Mengadopsi keunggulan visual Sortly, agar barang mudah dikenali dan mengurangi salah input.
 
 ---
@@ -216,6 +216,6 @@ Dashboard, daftar barang, tambah barang (dengan foto), kategori, daftar peminjam
 | 11 | ERD (6 tabel) | `erd-pendataan.png` |
 | 12 | Kebutuhan Fungsional | – |
 | 13–17 | Implementasi UI (9 halaman) | `jurnal-screenshots/*.png` |
-| 18 | Pengujian Black Box (16 skenario) | – |
+| 18 | Pengujian Black Box (18 skenario) | – |
 | 19 | Kesimpulan & Saran | – |
 | 20 | Penutup / Q&A | – |

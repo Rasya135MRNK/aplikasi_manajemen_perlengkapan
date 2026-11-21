@@ -1,5 +1,7 @@
 erDiagram
     USERS ||--o{ TRANSACTIONS : "melakukan"
+    USERS ||--o{ LOANS : "meminjamkan"
+    USERS ||--o{ NOTIFICATIONS : "menerima"
     CATEGORIES ||--o{ ITEMS : "memiliki"
     ITEMS ||--o{ TRANSACTIONS : "tercatat"
     ITEMS ||--o{ LOANS : "dipinjam"
@@ -24,7 +26,6 @@ erDiagram
     ITEMS {
         int id PK
         string name
-        string sku UK
         int categoryId FK
         text description
         int stock
@@ -36,15 +37,16 @@ erDiagram
     TRANSACTIONS {
         int id PK
         int itemId FK
+        int userId FK
         enum type
         int quantity
-        int userId FK
         text notes
     }
 
     LOANS {
         int id PK
         int itemId FK
+        int userId FK
         string borrowerName
         string borrowerPhone
         int quantity
@@ -58,6 +60,7 @@ erDiagram
     NOTIFICATIONS {
         int id PK
         int itemId FK
+        int userId FK
         enum type
         text message
         string recipient

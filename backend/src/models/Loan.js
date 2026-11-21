@@ -6,6 +6,10 @@ const Loan = sequelize.define('Loan', {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   borrowerName: {
     type: DataTypes.STRING(150),
     allowNull: false,

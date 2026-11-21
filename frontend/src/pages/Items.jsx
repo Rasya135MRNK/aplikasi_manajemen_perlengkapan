@@ -81,7 +81,6 @@ export default function Items() {
               <tr>
                 <th className="text-left p-3">Gambar</th>
                 <th className="text-left p-3">Nama</th>
-                <th className="text-left p-3">SKU</th>
                 <th className="text-left p-3">Kategori</th>
                 <th className="text-center p-3">Stok</th>
                 <th className="text-center p-3">Min</th>
@@ -109,7 +108,6 @@ export default function Items() {
                     )}
                   </td>
                   <td className="p-3 font-medium">{item.name}</td>
-                  <td className="p-3 text-gray-500">{item.sku || '-'}</td>
                   <td className="p-3">{item.Category?.name || '-'}</td>
                   <td className="p-3 text-center">
                     <span className={`px-2 py-0.5 rounded-full text-xs

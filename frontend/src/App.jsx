@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-// import Login from './pages/Login'
+import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Items from './pages/Items'
 import ItemForm from './pages/ItemForm'
@@ -31,6 +31,8 @@ export default function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/reports" element={<Reports />} />
       </Route>
+
+      <Route path="/login" element={<Login />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

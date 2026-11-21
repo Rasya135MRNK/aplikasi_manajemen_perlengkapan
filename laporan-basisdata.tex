@@ -1,0 +1,1334 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────
+\usepackage[
+  left=4cm,
+  right=3cm,
+  top=3cm,
+  bottom=3cm
+]{geometry}
+\usepackage{times}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+% ─── Spacing: 1.5 ───────────────────────────────────────────
+\onehalfspacing
+
+% ─── Custom language: JavaScript ──────────────────────────────
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, function, return, if, else, for, while,
+    do, switch, case, break, continue, new, this, class, extends,
+    import, export, default, from, async, await, try, catch, finally,
+    throw, typeof, instanceof, in, of, true, false, null, undefined,
+    module, require},
+  keywordstyle=\color{blue!70}\bfseries,
+  ndkeywords={console, process, exports, module, Promise, Math, Date,
+    JSON, Object, Array, String, Number, Boolean, Error, Req, Res},
+  ndkeywordstyle=\color{darkgray}\bfseries,
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+% ─── Code listing style ──────────────────────────────────────
+\lstset{
+  language=JavaScript,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  framerule=0.3pt,
+  breaklines=true,
+  showstringspaces=false,
+  keywordstyle=\color{blue!70},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60},
+  tabsize=2,
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+}
+
+% ─── Header / Footer ────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Laporan Project --- Basis Data 1}
+\fancyhead[R]{\small Sistem Pendataan Perlengkapan}
+\fancyfoot[C]{\thepage}
+
+% ─── Section formatting ─────────────────────────────────────
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70,
+  urlcolor=blue!70,
+}
+
+% ══════════════════════════════════════════════════════════════
+\begin{document}
+
+% ─── Cover ───────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  \includegraphics[width=3cm]{logo universitas.png}
+
+  \vspace{0.5cm}
+  {\Large\bfseries LAPORAN PROJECT\\[0.3cm]}
+  {\Large\bfseries Basis Data 1}
+
+  \vspace{2cm}
+
+  {\LARGE\bfseries Rancang Bangun Sistem Pendataan Perlengkapan\\[0.2cm]}
+  {\large Berbasis Web dengan Database MySQL}
+
+  \vspace{3cm}
+
+  \begin{minipage}{0.6\textwidth}
+    \begin{flushleft}
+      \textbf{Dibuat Oleh:\\[0.3cm]}
+      1.\quad Muhammad Rasya Naufal Khadafi\\
+      \quad\quad 462025611050\\[0.2cm]
+      2.\quad Baso Akbar\\
+      \quad\quad 462025611066\\[0.2cm]
+      Teknik Informatika
+    \end{flushleft}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.3\textwidth}
+    \begin{flushright}
+    \end{flushright}
+  \end{minipage}
+
+  \vfill
+
+  {\large Universitas Darussalam Gontor}\\
+  {\large 2025/2026}
+
+\end{titlepage}
+
+% ─── Daftar Isi ──────────────────────────────────────────────
+\newpage
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════
+% BAB I — PENDAHULUAN
+% ══════════════════════════════════════════════════════════════
+\section{Pendahuluan}
+
+\subsection{Latar Belakang}
+
+Pengelolaan inventaris barang merupakan aspek krusial dalam operasional suatu
+organisasi atau instansi. Proses pendataan barang, pemantauan stok, hingga
+pencatatan peminjaman barang sering kali masih dilakukan secara manual menggunakan
+lembar kerja (spreadsheet) atau buku catatan. Praktik ini memicu berbagai masalah,
+di antaranya tingginya tingkat \emph{human error} dalam pencatatan, redundansi
+data, hilangnya riwayat pemakaian barang, hingga ketidakjelasan status barang
+yang sedang dipinjam.
+
+Ketiadaan sistem pendataan yang terintegrasi pada akhirnya menghambat produktivitas
+operasional dan memicu kerugian finansial akibat stok barang yang tidak terkontrol.
+Selain itu, proses notifikasi terhadap kondisi kritis seperti stok menipis atau
+peminjaman yang telah melewati tenggat waktu masih membutuhkan pengawasan manual.
+
+Oleh karena itu, diperlukan sebuah solusi perangkat lunak berupa aplikasi
+pendataan perlengkapan berbasis \emph{web} yang mampu menyimpan, mengelola, dan
+memantau data inventaris secara terpusat. Aplikasi ini dikembangkan dengan
+arsitektur \emph{client-server} menggunakan \emph{stack} teknologi Node.js,
+Express, dan Sequelize ORM untuk \emph{backend}, serta React dan Tailwind CSS
+untuk \emph{frontend}, dengan database MySQL sebagai penyimpanan data utama.
+
+\subsection{Rumusan Masalah}
+
+Berdasarkan latar belakang yang telah diuraikan, permasalahan yang ingin
+diselesaikan dalam project ini adalah sebagai berikut:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Bagaimana cara menyimpan data barang secara terstruktur dalam database relasional?
+  \item Bagaimana cara mengelola data kategori barang agar terorganisir?
+  \item Bagaimana cara mencatat transaksi peminjaman dan pengembalian barang?
+  \item Bagaimana cara menampilkan laporan data barang dan riwayat transaksi?
+  \item Bagaimana cara menghubungkan program \emph{web} dengan database MySQL secara efektif?
+\end{enumerate}
+
+\subsection{Tujuan}
+
+Adapun tujuan dari pembuatan project ini adalah:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Membuat database sesuai studi kasus sistem pendataan perlengkapan.
+  \item Mengimplementasikan operasi \textbf{CRUD} (\emph{Create, Read, Update, Delete}) pada data barang dan kategori.
+  \item Menghubungkan program \emph{web} (\emph{backend} Node.js) dengan database MySQL menggunakan \emph{ORM} Sequelize.
+  \item Mencatat transaksi peminjaman dan pengembalian barang secara otomatis.
+  \item Menyediakan laporan data barang dan riwayat transaksi.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════
+% BAB II — ANALISIS DAN PERANCANGAN BASIS DATA
+% ══════════════════════════════════════════════════════════════
+\section{Analisis dan Perancangan Basis Data}
+
+\subsection{Studi Kasus}
+
+Project ini berupa \textbf{Sistem Pendataan Perlengkapan} yang dirancang untuk
+membantu pengelolaan inventaris barang pada suatu organisasi atau instansi.
+Sistem ini memungkinkan pengguna untuk:
+
+\begin{itemize}
+  \item Mengelola data barang lengkap dengan informasi kategori, stok, dan gambar.
+  \item Mengelola data kategori barang secara hierarkis.
+  \item Mencatat transaksi peminjaman dan pengembalian barang.
+  \item Memantau kondisi stok barang (termasuk stok menipis).
+  \item Menerima notifikasi otomatis melalui WhatsApp untuk kondisi kritis.
+  \item Melihat laporan data barang dan riwayat transaksi.
+\end{itemize}
+
+Sistem ini menggunakan arsitektur \textbf{REST API} dengan \emph{client-server model},
+di mana \emph{backend} (Node.js/Express) menyediakan \emph{endpoint} API dan
+\emph{frontend} (React) menyediakan antarmuka pengguna.
+
+\subsection{Identifikasi Entitas}
+
+Berdasarkan studi kasus di atas, dapat diidentifikasi 6 (enam) entitas utama
+yang menjadi komponen penyusun sistem:
+
+\begin{table}[H]
+  \centering
+  \caption{Identifikasi Entitas}
+  \begin{tabularx}{\textwidth}{|c|l|X|}
+    \hline
+    \textbf{No} & \textbf{Entitas} & \textbf{Keterangan} \\
+    \hline
+    1 & Users      & Pengguna sistem yang melakukan login dan mengelola data \\
+    \hline
+    2 & Categories & Kategori/kelompok barang \\
+    \hline
+    3 & Items      & Data master barang inventaris \\
+    \hline
+    4 & Loans      & Data peminjaman dan pengembalian barang \\
+    \hline
+    5 & Transactions & Riwayat transaksi (check-in/check-out) yang tercipta otomatis \\
+    \hline
+    6 & Notifications & Notifikasi sistem (stok menipis, peminjaman terlambat) \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Identifikasi Atribut}
+
+Berikut adalah identifikasi atribut beserta tipe data dari setiap entitas
+yang digunakan dalam sistem.
+
+\subsubsection{Entitas Users}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Users}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id          & INT (PK, Auto Increment) & Identifikasi unik pengguna \\
+    \hline
+    name        & VARCHAR(100) & Nama lengkap pengguna \\
+    \hline
+    username    & VARCHAR(50), UNIQUE & Username untuk login \\
+    \hline
+    password    & VARCHAR(255) & Password terenkripsi (bcrypt) \\
+    \hline
+    role        & VARCHAR(20) & Peran pengguna (default: `admin') \\
+    \hline
+    phone       & VARCHAR(20) & Nomor telepon/WhatsApp \\
+    \hline
+    isActive    & BOOLEAN & Status aktif (default: true) \\
+    \hline
+    createdAt   & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt   & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Entitas Categories}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Categories}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id          & INT (PK, Auto Increment) & Identifikasi unik kategori \\
+    \hline
+    name        & VARCHAR(100), UNIQUE & Nama kategori \\
+    \hline
+    description & TEXT & Deskripsi kategori \\
+    \hline
+    createdAt   & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt   & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Entitas Items}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Items}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id          & INT (PK, Auto Increment) & Identifikasi unik barang \\
+    \hline
+    name        & VARCHAR(150) & Nama barang \\
+    \hline
+    categoryId  & INT (FK) & Referensi ke tabel Categories \\
+    \hline
+    description & TEXT & Deskripsi barang \\
+    \hline
+    stock       & INT & Stok saat ini (default: 0, min: 0) \\
+    \hline
+    minStock    & INT & Batas minimum stok (default: 5) \\
+    \hline
+    unit        & VARCHAR(20) & Satuan barang (default: `pcs') \\
+    \hline
+    image       & VARCHAR(255) & Path file gambar barang \\
+    \hline
+    createdAt   & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt   & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Entitas Loans}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Loans}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id            & INT (PK, Auto Increment) & Identifikasi unik peminjaman \\
+    \hline
+    itemId        & INT (FK) & Referensi ke tabel Items \\
+    \hline
+    userId        & INT (FK) & Referensi ke tabel Users (yang memproses) \\
+    \hline
+    borrowerName  & VARCHAR(150) & Nama peminjam \\
+    \hline
+    borrowerPhone & VARCHAR(20) & Nomor telepon peminjam \\
+    \hline
+    quantity      & INT & Jumlah yang dipinjam (min: 1) \\
+    \hline
+    loanDate      & DATE & Tanggal peminjaman \\
+    \hline
+    dueDate       & DATE & Tanggal jatuh tempo \\
+    \hline
+    returnDate    & DATE & Tanggal pengembalian (NULL jika belum dikembalikan) \\
+    \hline
+    status        & ENUM(`borrowed', `returned', `overdue') & Status peminjaman \\
+    \hline
+    notes         & TEXT & Catatan peminjaman \\
+    \hline
+    createdAt     & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt     & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Entitas Transactions}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Transactions}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id        & INT (PK, Auto Increment) & Identifikasi unik transaksi \\
+    \hline
+    itemId    & INT (FK) & Referensi ke tabel Items \\
+    \hline
+    type      & ENUM(`check\_in', `check\_out') & Jenis transaksi \\
+    \hline
+    quantity  & INT & Jumlah barang (min: 1) \\
+    \hline
+    userId    & INT (FK) & Referensi ke tabel Users \\
+    \hline
+    notes     & TEXT & Catatan transaksi \\
+    \hline
+    createdAt & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Entitas Notifications}
+
+\begin{table}[H]
+  \centering
+  \caption{Atribut Entitas Notifications}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+    \hline
+    id        & INT (PK, Auto Increment) & Identifikasi unik notifikasi \\
+    \hline
+    itemId    & INT (FK) & Referensi ke tabel Items \\
+    \hline
+    userId    & INT (FK) & Referensi ke tabel Users \\
+    \hline
+    type      & ENUM(`low\_stock', `overdue\_loan') & Jenis notifikasi \\
+    \hline
+    message   & TEXT & Isi pesan notifikasi \\
+    \hline
+    recipient & VARCHAR(20) & Nomor telepon penerima \\
+    \hline
+    sentAt    & DATETIME & Waktu pengiriman (default: NOW) \\
+    \hline
+    isRead    & BOOLEAN & Status sudah dibaca (default: false) \\
+    \hline
+    status    & ENUM(`sent', `failed', `pending') & Status pengiriman \\
+    \hline
+    createdAt & DATETIME & Waktu pembuatan record \\
+    \hline
+    updatedAt & DATETIME & Waktu pembaruan record \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Relasi Antar Entitas}
+
+Sistem ini memiliki 6 entitas yang saling terhubung melalui relasi
+\textbf{1:N} (satu-ke-banyak). Berikut penjelasan setiap relasi:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Categories $\rightarrow$ Items} (1:N)\\
+    Satu kategori dapat menampung banyak barang. Setiap barang hanya termasuk dalam satu kategori. Relasi ini diimplementasikan melalui kolom \texttt{categoryId} pada tabel \texttt{Items} sebagai \emph{foreign key}.
+
+  \item \textbf{Items $\rightarrow$ Loans} (1:N)\\
+    Satu barang dapat dipinjam berkali-kali oleh berbagai peminjam. Setiap record peminjaman hanya merujuk pada satu barang. Relasi ini diimplementasikan melalui kolom \texttt{itemId} pada tabel \texttt{Loans}.
+
+  \item \textbf{Users $\rightarrow$ Loans} (1:N)\\
+    Satu pengguna dapat memproses banyak peminjaman. Setiap peminjaman diproses oleh satu pengguna. Relasi ini diimplementasikan melalui kolom \texttt{userId} pada tabel \texttt{Loans}.
+
+  \item \textbf{Items $\rightarrow$ Transactions} (1:N)\\
+    Satu barang dapat memiliki banyak riwayat transaksi. Setiap transaksi hanya terkait satu barang. Relasi ini diimplementasikan melalui kolom \texttt{itemId} pada tabel \texttt{Transactions}.
+
+  \item \textbf{Users $\rightarrow$ Transactions} (1:N)\\
+    Satu pengguna dapat memiliki banyak riwayat transaksi. Setiap transaksi dilakukan oleh satu pengguna. Relasi ini diimplementasikan melalui kolom \texttt{userId} pada tabel \texttt{Transactions}.
+
+  \item \textbf{Items $\rightarrow$ Notifications} (1:N)\\
+    Satu barang dapat memicu banyak notifikasi. Setiap notifikasi terkait dengan satu barang. Relasi ini diimplementasikan melalui kolom \texttt{itemId} pada tabel \texttt{Notifications}.
+
+  \item \textbf{Users $\rightarrow$ Notifications} (1:N)\\
+    Satu pengguna dapat menerima banyak notifikasi. Setiap notifikasi dikirimkan ke satu pengguna. Relasi ini diimplementasikan melalui kolom \texttt{userId} pada tabel \texttt{Notifications}.
+\end{enumerate}
+
+\textbf{Catatan Penting:} Tabel \texttt{Transactions} tidak dibuat secara manual oleh pengguna. Record transaksi tercipta secara \textbf{otomatis} oleh sistem ketika terjadi peminjaman (\texttt{check\_out}) atau pengembalian (\texttt{check\_in}) barang.
+
+\subsection{ERD (Entity Relationship Diagram)}
+
+ERD berikut menggambarkan seluruh entitas, atribut, dan relasi yang digunakan dalam sistem:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{diagram.png}
+  \caption{Entity Relationship Diagram --- Sistem Pendataan Perlengkapan}
+  \label{fig:erd}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════
+% BAB III — IMPLEMENTASI DATABASE
+% ══════════════════════════════════════════════════════════════
+\section{Implementasi Database}
+
+\subsection{Struktur Tabel}
+
+Sistem ini menggunakan 6 (enam) tabel yang disimpan dalam satu database
+ bernama \texttt{inventory\_db}. Berikut ringkasan struktur tabel:
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan Struktur Tabel}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Tabel} & \textbf{Jumlah Kolom} & \textbf{Fungsi} \\
+    \hline
+    users          & 8 & Menyimpan data pengguna sistem \\
+    \hline
+    categories     & 4 & Menyimpan data kategori barang \\
+    \hline
+    items          & 9 & Menyimpan data master barang inventaris \\
+    \hline
+    loans          & 12 & Menyimpan data peminjaman dan pengembalian \\
+    \hline
+    transactions   & 7 & Menyimpan riwayat transaksi (otomatis) \\
+    \hline
+    notifications  & 9 & Menyimpan log notifikasi sistem \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Script Pembuatan Database}
+
+Berikut adalah perintah SQL untuk membuat database:
+
+\begin{lstlisting}[language=SQL, caption={Membuat Database}]
+CREATE DATABASE inventory_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE inventory_db;
+\end{lstlisting}
+
+\subsection{Script Pembuatan Tabel}
+
+Berikut adalah perintah SQL untuk membuat seluruh tabel yang digunakan:
+
+\begin{lstlisting}[language=SQL, caption={Tabel Users}]
+CREATE TABLE users (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL,
+  username   VARCHAR(50) NOT NULL UNIQUE,
+  password   VARCHAR(255) NOT NULL,
+  role       VARCHAR(20) DEFAULT 'admin',
+  phone      VARCHAR(20) NULL,
+  isActive   BOOLEAN DEFAULT TRUE,
+  createdAt  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt  DATETIME DEFAULT CURRENT_TIMESTAMP
+             ON UPDATE CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Tabel Categories}]
+CREATE TABLE categories (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(100) NOT NULL UNIQUE,
+  description TEXT NULL,
+  createdAt   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt   DATETIME DEFAULT CURRENT_TIMESTAMP
+              ON UPDATE CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Tabel Items}]
+CREATE TABLE items (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(150) NOT NULL,
+  categoryId  INT NOT NULL,
+  description TEXT NULL,
+  stock       INT DEFAULT 0 CHECK (stock >= 0),
+  minStock    INT DEFAULT 5 CHECK (minStock >= 0),
+  unit        VARCHAR(20) DEFAULT 'pcs',
+  image       VARCHAR(255) NULL,
+  createdAt   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt   DATETIME DEFAULT CURRENT_TIMESTAMP
+              ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (categoryId) REFERENCES categories(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Tabel Loans}]
+CREATE TABLE loans (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  itemId        INT NOT NULL,
+  userId        INT NULL,
+  borrowerName  VARCHAR(150) NOT NULL,
+  borrowerPhone VARCHAR(20) NULL,
+  quantity      INT NOT NULL CHECK (quantity >= 1),
+  loanDate      DATE NOT NULL,
+  dueDate       DATE NOT NULL,
+  returnDate    DATE NULL,
+  status        ENUM('borrowed','returned','overdue')
+                DEFAULT 'borrowed',
+  notes         TEXT NULL,
+  createdAt     DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt     DATETIME DEFAULT CURRENT_TIMESTAMP
+                ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (itemId) REFERENCES items(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (userId) REFERENCES users(id)
+    ON DELETE SET NULL ON UPDATE CASCADE
+);
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Tabel Transactions}]
+CREATE TABLE transactions (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  itemId    INT NOT NULL,
+  type      ENUM('check_in','check_out') NOT NULL,
+  quantity  INT NOT NULL CHECK (quantity >= 1),
+  userId    INT NOT NULL,
+  notes     TEXT NULL,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+            ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (itemId) REFERENCES items(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (userId) REFERENCES users(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Tabel Notifications}]
+CREATE TABLE notifications (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  itemId    INT NOT NULL,
+  userId    INT NULL,
+  type      ENUM('low_stock','overdue_loan') NOT NULL,
+  message   TEXT NOT NULL,
+  recipient VARCHAR(20) NULL,
+  sentAt    DATETIME DEFAULT CURRENT_TIMESTAMP,
+  isRead    BOOLEAN DEFAULT FALSE,
+  status    ENUM('sent','failed','pending')
+            DEFAULT 'sent',
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+            ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (itemId) REFERENCES items(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (userId) REFERENCES users(id)
+    ON DELETE SET NULL ON UPDATE CASCADE
+);
+\end{lstlisting}
+
+\subsection{Relasi Foreign Key}
+
+Berikut adalah ringkasan seluruh \emph{foreign key} yang digunakan:
+
+\begin{table}[H]
+  \centering
+  \caption{Relasi Foreign Key}
+  \begin{tabularx}{\textwidth}{|l|l|l|X|}
+    \hline
+    \textbf{Tabel Asal} & \textbf{Kolom FK} & \textbf{Tabel Tujuan} & \textbf{Aturan} \\
+    \hline
+    items         & categoryId  & categories & ON DELETE RESTRICT, ON UPDATE CASCADE \\
+    \hline
+    loans         & itemId      & items      & ON DELETE RESTRICT, ON UPDATE CASCADE \\
+    \hline
+    loans         & userId      & users      & ON DELETE SET NULL, ON UPDATE CASCADE \\
+    \hline
+    transactions  & itemId      & items      & ON DELETE RESTRICT, ON UPDATE CASCADE \\
+    \hline
+    transactions  & userId      & users      & ON DELETE RESTRICT, ON UPDATE CASCADE \\
+    \hline
+    notifications & itemId      & items      & ON DELETE RESTRICT, ON UPDATE CASCADE \\
+    \hline
+    notifications & userId      & users      & ON DELETE SET NULL, ON UPDATE CASCADE \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Penjelasan aturan:}
+\begin{itemize}
+  \item \texttt{ON DELETE RESTRICT:} Mencegah penghapusan record induk jika masih ada record turunan yang merujuk padanya. Contoh: kategori tidak dapat dihapus jika masih ada barang yang terkait.
+  \item \texttt{ON DELETE SET NULL:} Mengatur kolom FK menjadi \texttt{NULL} jika record induk dihapus. Contoh: jika pengguna dihapus, field \texttt{userId} pada peminjaman menjadi \texttt{NULL}.
+  \item \texttt{ON UPDATE CASCADE:} Memperbarui nilai FK secara otomatis jika nilai PK induk berubah.
+\end{itemize}
+
+\subsection{Data Dummy}
+
+Berikut adalah data dummy yang dimasukkan ke dalam database untuk keperluan pengujian.
+
+\subsubsection{Data Master (10 data)}
+
+\textbf{Tabel Users:}
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{|c|l|l|l|}
+    \hline
+    \textbf{ID} & \textbf{Name} & \textbf{Username} & \textbf{Phone} \\
+    \hline
+    1 & Admin Utama    & admin    & 081234567890 \\
+    \hline
+    2 & Rasya Naufal   & rasya    & 082345678901 \\
+    \hline
+    3 & Baso Akbar     & baso     & 083456789012 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Tabel Categories:}
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{|c|l|X|}
+    \hline
+    \textbf{ID} & \textbf{Name} & \textbf{Description} \\
+    \hline
+    1 & Alat Servis      & Peralatan untuk servis elektronik \\
+    \hline
+    2 & ATK              & Alat tulis kantor \\
+    \hline
+    3 & Komputer         & Peralatan komputer dan aksesoris \\
+    \hline
+    4 & Jaringan         & Peralatan jaringan dan konektivitas \\
+    \hline
+    5 & Furniture        & Meja, kursi, dan perlengkapan ruangan \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Tabel Items:}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{|c|l|l|c|c|l|}
+    \hline
+    \textbf{ID} & \textbf{Name} & \textbf{Kategori} & \textbf{Stock} & \textbf{Min} & \textbf{Unit} \\
+    \hline
+    1  & Multitester Digital   & Alat Servis & 10 & 3  & pcs \\
+    \hline
+    2  & Solder Station        & Alat Servis & 5  & 2  & pcs \\
+    \hline
+    3  & Obeng Set             & Alat Servis & 15 & 5  & set \\
+    \hline
+    4  & Kertas A4             & ATK         & 50 & 10 & rim \\
+    \hline
+    5  & Pulpen Pilot          & ATK         & 30 & 10 & pcs \\
+    \hline
+    6  & Laptop ASUS           & Komputer    & 8  & 3  & unit \\
+    \hline
+    7  & Keyboard Logitech     & Komputer    & 12 & 5  & pcs \\
+    \hline
+    8  & Mouse Wireless        & Komputer    & 15 & 5  & pcs \\
+    \hline
+    9  & Kabel LAN CAT6        & Jaringan    & 100 & 20 & meter \\
+    \hline
+    10 & Router TP-Link        & Jaringan    & 4  & 2  & unit \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Data Transaksi (10 data)}
+
+\textbf{Tabel Loans (Peminjaman):}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{|c|l|l|c|l|l|l|}
+    \hline
+    \textbf{ID} & \textbf{Barang} & \textbf{Peminjam} & \textbf{Qty} & \textbf{Tgl Pinjam} & \textbf{Jatuh Tempo} & \textbf{Status} \\
+    \hline
+    1  & Multitester Digital & Ahmad Fauzi    & 1 & 2025-09-01 & 2025-09-15 & returned \\
+    \hline
+    2  & Solder Station      & Ahmad Fauzi    & 1 & 2025-09-05 & 2025-09-19 & returned \\
+    \hline
+    3  & Laptop ASUS         & Budi Santoso   & 1 & 2025-09-10 & 2025-09-24 & borrowed \\
+    \hline
+    4  & Keyboard Logitech   & Budi Santoso   & 2 & 2025-09-12 & 2025-09-26 & returned \\
+    \hline
+    5  & Kertas A4           & Siti Aminah    & 5 & 2025-09-15 & 2025-09-22 & returned \\
+    \hline
+    6  & Router TP-Link      & Dewi Lestari   & 1 & 2025-09-18 & 2025-10-02 & overdue \\
+    \hline
+    7  & Mouse Wireless      & Dewi Lestari   & 2 & 2025-09-20 & 2025-10-04 & borrowed \\
+    \hline
+    8  & Obeng Set           & Eko Prasetyo   & 1 & 2025-09-22 & 2025-10-06 & borrowed \\
+    \hline
+    9  & Kabel LAN CAT6      & Eko Prasetyo   & 10 & 2025-09-25 & 2025-10-09 & borrowed \\
+    \hline
+    10 & Pulpen Pilot        & Fajar Nugroho  & 3 & 2025-09-28 & 2025-10-05 & borrowed \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Tabel Transactions (Riwayat Transaksi):}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{|c|l|c|c|l|}
+    \hline
+    \textbf{ID} & \textbf{Barang} & \textbf{Tipe} & \textbf{Qty} & \textbf{Tanggal} \\
+    \hline
+    1  & Multitester Digital & check\_out & 1  & 2025-09-01 \\
+    \hline
+    2  & Multitester Digital & check\_in  & 1  & 2025-09-14 \\
+    \hline
+    3  & Solder Station      & check\_out & 1  & 2025-09-05 \\
+    \hline
+    4  & Solder Station      & check\_in  & 1  & 2025-09-18 \\
+    \hline
+    5  & Laptop ASUS         & check\_out & 1  & 2025-09-10 \\
+    \hline
+    6  & Keyboard Logitech   & check\_out & 2  & 2025-09-12 \\
+    \hline
+    7  & Keyboard Logitech   & check\_in  & 2  & 2025-09-25 \\
+    \hline
+    8  & Kertas A4           & check\_out & 5  & 2025-09-15 \\
+    \hline
+    9  & Kertas A4           & check\_in  & 5  & 2025-09-21 \\
+    \hline
+    10 & Router TP-Link      & check\_out & 1  & 2025-09-18 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════
+% BAB IV — IMPLEMENTASI PROGRAM
+% ══════════════════════════════════════════════════════════════
+\section{Implementasi Program}
+
+\subsection{Teknologi yang Digunakan}
+
+Berikut adalah teknologi yang digunakan dalam pengembangan sistem:
+
+\begin{table}[H]
+  \centering
+  \caption{Teknologi yang Digunakan}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Komponen} & \textbf{Teknologi} & \textbf{Keterangan} \\
+    \hline
+    Backend Runtime   & Node.js 20     & \emph{Runtime} JavaScript di sisi server \\
+    \hline
+    Backend Framework & Express.js 4   & \emph{Framework} REST API untuk Node.js \\
+    \hline
+    ORM               & Sequelize 6    & \emph{Object-Relational Mapping} untuk MySQL \\
+    \hline
+    Database          & MySQL 8        & Sistem manajemen basis data relasional \\
+    \hline
+    Frontend Framework & React 19      & \emph{Library} untuk membangun antarmuka \\
+    \hline
+    Build Tool        & Vite 6         & \emph{Build tool} untuk frontend \\
+    \hline
+    CSS Framework     & Tailwind CSS 3 & \emph{Utility-first CSS framework} \\
+    \hline
+    State Management  & Zustand 4      & \emph{State management} ringan untuk React \\
+    \hline
+    HTTP Client       & Axios 1       & \emph{HTTP client} untuk komunikasi API \\
+    \hline
+    Autentikasi       & JWT            & \emph{JSON Web Token} untuk keamanan API \\
+    \hline
+    Upload File       & Multer         & \emph{Middleware} untuk upload file multipart \\
+    \hline
+    Container         & Docker         & \emph{Containerisasi} aplikasi \\
+    \hline
+    IDE               & VS Code        & \emph{Integrated Development Environment} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Koneksi Database}
+
+Proses koneksi program ke database dilakukan menggunakan \emph{library} Sequelize.
+Berikut adalah kode konfigurasi koneksi:
+
+\begin{lstlisting}[language=JavaScript, caption={Konfigurasi Koneksi Database --- database.js}]
+const { Sequelize } = require('sequelize');
+
+const sequelize = new Sequelize(
+  process.env.MYSQL_DATABASE || 'inventory_db',
+  'root',
+  process.env.MYSQL_ROOT_PASSWORD || 'root123',
+  {
+    host: process.env.MYSQL_HOST || 'localhost',
+    port: process.env.MYSQL_PORT || 3307,
+    dialect: 'mysql',
+    pool: {
+      max: 10,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+    logging: false,
+  }
+);
+
+module.exports = sequelize;
+\end{lstlisting}
+
+Pada kode di atas, Sequelize dikonfigurasi untuk menghubungkan ke database
+\texttt{inventory\_db} pada host \texttt{localhost} port \texttt{3307}
+(port MySQL di Docker). Parameter \texttt{pool} mengatur koneksi \emph{connection pooling}
+untuk efisiensi penggunaan koneksi database.
+
+\subsection{Implementasi CRUD}
+
+\subsubsection{Create (Menambah Data Barang)}
+
+Fitur tambah barang memungkinkan pengguna menambah data barang baru ke dalam
+database. Form terdiri dari nama barang, kategori, deskripsi, stok, stok minimum,
+satuan, dan gambar barang (wajib diunggah).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/item-add.png}
+  \caption{Halaman Tambah Barang}
+  \label{fig:create-item}
+\end{figure}
+
+Berikut adalah kode \emph{controller} untuk menambah barang:
+
+\begin{lstlisting}[language=JavaScript, caption={Create Item --- itemController.js}]
+exports.create = async (req, res) => {
+  try {
+    const { name, categoryId, description, stock,
+            minStock, unit } = req.body;
+
+    if (!req.file) {
+      return res.status(400).json({
+        message: 'Gambar barang wajib diunggah'
+      });
+    }
+
+    const item = await Item.create({
+      name, categoryId, description,
+      stock: stock || 0,
+      minStock: minStock || 5,
+      unit: unit || 'pcs',
+      image: `uploads/items/${req.file.filename}`,
+    });
+
+    res.status(201).json(item);
+  } catch (error) {
+    if (req.file) {
+      fs.unlinkSync(req.file.path);
+    }
+    res.status(500).json({ message: error.message });
+  }
+};
+\end{lstlisting}
+
+\subsubsection{Read (Menampilkan Data Barang)}
+
+Fitur lihat data barang menampilkan daftar barang dalam tabel dengan informasi
+gambar, nama, kategori, stok, dan stok minimum. Tersedia fitur pencarian
+berdasarkan nama barang dan paginasi.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/items.png}
+  \caption{Halaman Daftar Barang}
+  \label{fig:read-items}
+\end{figure}
+
+Berikut adalah kode \emph{controller} untuk menampilkan daftar barang:
+
+\begin{lstlisting}[language=JavaScript, caption={Read Items --- itemController.js}]
+exports.index = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+
+    const where = {};
+    if (req.query.search) {
+      where.name = { [Op.like]: `%${req.query.search}%` };
+    }
+    if (req.query.categoryId) {
+      where.categoryId = req.query.categoryId;
+    }
+
+    const { count, rows } = await Item.findAndCountAll({
+      where,
+      include: [{ model: Category, attributes: ['id','name'] }],
+      order: [['createdAt', 'DESC']],
+      limit, offset,
+    });
+
+    res.json({
+      items: rows,
+      total: count,
+      page,
+      totalPages: Math.ceil(count / limit),
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+\end{lstlisting}
+
+\subsubsection{Update (Mengubah Data Barang)}
+
+Fitur ubah data memungkinkan pengguna memperbarui informasi barang yang sudah
+ada. Form edit terisi otomatis dengan data lama, dan gambar dapat diganti
+atau tetap menggunakan gambar lama.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/items.png}
+  \caption{Halaman Edit Barang (akses dari tombol Edit pada daftar barang)}
+  \label{fig:update-item}
+\end{figure}
+
+Berikut adalah kode \emph{controller} untuk mengubah barang:
+
+\begin{lstlisting}[language=JavaScript, caption={Update Item --- itemController.js}]
+exports.update = async (req, res) => {
+  try {
+    const item = await Item.findByPk(req.params.id);
+    if (!item) {
+      return res.status(404).json({
+        message: 'Barang tidak ditemukan'
+      });
+    }
+
+    const { name, categoryId, description,
+            stock, minStock, unit } = req.body;
+
+    if (req.file) {
+      const oldPath = path.join(__dirname,
+        '../../uploads', item.image);
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    }
+
+    await item.update({
+      name, categoryId, description, stock, minStock, unit,
+      image: req.file
+        ? `uploads/items/${req.file.filename}`
+        : item.image,
+    });
+
+    res.json(item);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+\end{lstlisting}
+
+\subsubsection{Delete (Menghapus Data Barang)}
+
+Fitur hapus data memungkinkan pengguna menghapus barang dari database.
+Penghapusan juga membersihkan file gambar terkait dari penyimpanan.
+
+\begin{lstlisting}[language=JavaScript, caption={Delete Item --- itemController.js}]
+exports.destroy = async (req, res) => {
+  try {
+    const item = await Item.findByPk(req.params.id);
+    if (!item) {
+      return res.status(404).json({
+        message: 'Barang tidak ditemukan'
+      });
+    }
+
+    if (item.image) {
+      const filePath = path.join(__dirname,
+        '../../uploads', item.image);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+
+    await item.destroy();
+    res.json({ message: 'Barang berhasil dihapus' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+\end{lstlisting}
+
+\subsection{Fitur Tambahan}
+
+\subsubsection{Autentikasi Login (JWT)}
+
+Sistem menggunakan \textbf{JSON Web Token (JWT)} untuk autentikasi. Pengguna
+login menggunakan \textbf{username} dan password. Token JWT berlaku selama 7 hari
+dan dikirimkan pada setiap request API melalui header \texttt{Authorization: Bearer <token>}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{jurnal-screenshots/dashboard.png}
+  \caption{Dashboard setelah Login Berhasil}
+  \label{fig:dashboard}
+\end{figure}
+
+\subsubsection{Peminjaman Barang}
+
+Fitur peminjaman barang memungkinkan pengguna mencatat peminjaman barang.
+Saat peminjaman dibuat, stok barang \textbf{berkurang otomatis} dan record
+transaksi \texttt{check\_out} \textbf{tercipta otomatis}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/loan-add.png}
+  \caption{Halaman Form Peminjaman Barang}
+  \label{fig:loan-add}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/loans.png}
+  \caption{Halaman Daftar Peminjaman}
+  \label{fig:loans}
+\end{figure}
+
+\subsubsection{Riwayat Peminjaman (Transaksi)}
+
+Tabel \texttt{transactions} terisi secara otomatis oleh sistem. Saat barang
+dipinjam, tercipta record \texttt{check\_out}. Saat barang dikembalikan,
+tercipta record \texttt{check\_in}. Halaman ini bersifat \textbf{read-only}
+(tidak dapat diedit oleh pengguna).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/riwayat.png}
+  \caption{Halaman Riwayat Peminjaman (Transaksi)}
+  \label{fig:riwayat}
+\end{figure}
+
+\subsubsection{Notifikasi WhatsApp Otomatis}
+
+Sistem memiliki \emph{scheduler} yang berjalan setiap 30 menit untuk memeriksa:
+
+\begin{itemize}
+  \item \textbf{Stok Menipis:} Jika stok barang $\leq$ stok minimum, sistem mengirim notifikasi WhatsApp ke seluruh pengguna aktif.
+  \item \textbf{Peminjaman Terlambat:} Jika tanggal jatuh tempo telah lewat, status peminjaman diubah menjadi \texttt{overdue} dan notifikasi WhatsApp dikirim.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/notifications.png}
+  \caption{Halaman Notifikasi}
+  \label{fig:notifications}
+\end{figure}
+
+\subsubsection{Laporan}
+
+Halaman laporan menyediakan tiga jenis laporan dengan filter tanggal dan
+ekspor ke format CSV:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Laporan Stok Barang:} Menampilkan seluruh barang beserta informasi stok dan status (Menipis/Aman).
+  \item \textbf{Laporan Riwayat Transaksi:} Menampilkan riwayat transaksi check-in/check-out dengan filter tanggal dan tipe.
+  \item \textbf{Laporan Peminjaman:} Menampilkan data peminjaman dengan filter tanggal dan status.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/reports.png}
+  \caption{Halaman Laporan}
+  \label{fig:reports}
+\end{figure}
+
+\subsubsection{Manajemen Kategori}
+
+Fitur kategori memungkinkan pengguna mengelola kategori barang (CRUD).
+Setiap kategori menampilkan jumlah barang yang terkait. Kategori tidak dapat
+dihapus jika masih ada barang yang merujuk padanya.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{jurnal-screenshots/categories.png}
+  \caption{Halaman Kategori Barang}
+  \label{fig:categories}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════
+% BAB V — HASIL DAN KESIMPULAN
+% ══════════════════════════════════════════════════════════════
+\section{Hasil dan Kesimpulan}
+
+\subsection{Hasil Pengujian}
+
+Berdasarkan pengujian yang telah dilakukan, seluruh fitur sistem berjalan
+dengan baik. Berikut adalah ringkasan hasil pengujian:
+
+\begin{table}[H]
+  \centering
+  \caption{Hasil Pengujian Fitur}
+  \begin{tabularx}{\textwidth}{|c|l|l|X|}
+    \hline
+    \textbf{No} & \textbf{Fitur} & \textbf{Hasil} & \textbf{Keterangan} \\
+    \hline
+    1 & Login            & Berhasil & Autentikasi JWT berfungsi, token tersimpan di browser \\
+    \hline
+    2 & Tambah Barang    & Berhasil & Gambar terunggah, data tersimpan di database \\
+    \hline
+    3 & Lihat Barang     & Berhasil & Data ditampilkan dengan paginasi dan pencarian \\
+    \hline
+    4 & Edit Barang      & Berhasil & Data terbarui, gambar lama terhapus jika diganti \\
+    \hline
+    5 & Hapus Barang     & Berhasil & Data dan file gambar terhapus \\
+    \hline
+    6 & CRUD Kategori    & Berhasil & Validasi nama unik dan guard delete berfungsi \\
+    \hline
+    7 & Peminjaman       & Berhasil & Stok berkurang otomatis, transaksi tercipta \\
+    \hline
+    8 & Pengembalian     & Berhasil & Stok bertambah, status terbaru sesuai tanggal \\
+    \hline
+    9 & Riwayat Transaksi & Berhasil & Data transaksi otomatis tercatat \\
+    \hline
+    10 & Notifikasi      & Berhasil & Notifikasi stok menipis dan terlambat terkirim \\
+    \hline
+    11 & Laporan         & Berhasil & Tiga jenis laporan ditampilkan dengan benar \\
+    \hline
+    12 & Dashboard       & Berhasil & Statistik ringkasan ditampilkan secara real-time \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Kendala}
+
+Selama proses pengembangan, beberapa kendala yang ditemui adalah:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Konfigurasi Port MySQL:} Port default MySQL (3306) sudah digunakan oleh layanan lain di sistem, sehingga dikonfigurasi ulang ke port 3307 melalui Docker Compose.
+
+  \item \textbf{Upload Gambar:} Diperlukan penanganan khusus untuk upload file gambar, termasuk validasi format (JPG/PNG/WEBP), batas ukuran (20MB), dan pembersihan file lama saat pembaruan data.
+
+  \item \textbf{Konsistensi Stok:} Mengatur agar stok barang konsisten antara tabel \texttt{items} dan \texttt{loans} memerlukan logika transaksi yang tepat. Stok harus dikurangi saat peminjaman dan ditambah saat pengembalian, dengan validasi ketersediaan stok.
+
+  \item \textbf{Deduplikasi Notifikasi:} Mencegah pengiriman notifikasi WhatsApp berulang untuk kondisi yang sama dalam waktu 24 jam.
+
+  \item \textbf{Auto-Sync Database:} Sequelize dikonfigurasi dengan \texttt{sync(\{ alter: true \})} yang memodifikasi struktur tabel secara otomatis. Pendekatan ini memudahkan pengembangan tetapi berisiko pada produksi.
+\end{enumerate}
+
+\subsection{Kesimpulan}
+
+Project \textbf{Sistem Pendataan Perlengkapan} telah berhasil dibangun dan
+memenuhi seluruh tujuan yang telah ditetapkan. Sistem ini mampu:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Menyimpan data barang dan kategori dalam database relasional MySQL dengan struktur yang terorganisir.
+  \item Mengimplementasikan operasi CRUD pada data barang dan kategori.
+  \item Menghubungkan program \emph{web} dengan database MySQL menggunakan Sequelize ORM.
+  \item Mencatat transaksi peminjaman dan pengembalian barang secara otomatis.
+  \item Menyediakan laporan data barang dan riwayat transaksi.
+\end{enumerate}
+
+Dengan arsitektur \emph{client-server} yang terpisah antara \emph{backend}
+(Node.js/Express) dan \emph{frontend} (React), sistem ini mudah untuk
+dikembangkan dan dipelihara lebih lanjut. Integrasi notifikasi WhatsApp
+melalui WAHA \emph{gateway} memberikan nilai tambah dalam pemantauan
+kondisi inventaris secara \emph{real-time}.
+
+% ══════════════════════════════════════════════════════════════
+% LAMPIRAN
+% ══════════════════════════════════════════════════════════════
+\newpage
+\section*{Lampiran}
+\addcontentsline{toc}{section}{Lampiran}
+
+\subsection{Struktur File Proyek}
+
+\begin{lstlisting}[caption={Struktur Direktori Backend}]
+backend/
+  src/
+    index.js                # Entry point Express
+    config/
+      database.js           # Konfigurasi Sequelize
+    models/
+      index.js              # Asosiasi model
+      User.js               # Model pengguna
+      Category.js           # Model kategori
+      Item.js               # Model barang
+      Loan.js               # Model peminjaman
+      Transaction.js        # Model transaksi
+      Notification.js       # Model notifikasi
+    controllers/
+      authController.js     # Login, register
+      itemController.js     # CRUD barang
+      categoryController.js # CRUD kategori
+      loanController.js     # Peminjaman
+      transactionController.js # Riwayat transaksi
+      notificationController.js # Notifikasi
+      dashboardController.js    # Dashboard
+      reportController.js       # Laporan
+    middlewares/
+      auth.js               # Autentikasi JWT
+      upload.js             # Upload gambar (Multer)
+    routes/                 # Definisi route API
+    services/
+      notificationService.js # Scheduler notifikasi
+      waha.js               # WhatsApp gateway
+\end{lstlisting}
+
+\subsection{Route API}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Daftar Endpoint API}
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Method} & \textbf{Endpoint} & \textbf{Deskripsi} \\
+    \hline
+    POST & /api/auth/login & Login \\
+    \hline
+    GET  & /api/auth/me & Profil pengguna saat ini \\
+    \hline
+    POST & /api/auth/register & Daftar pengguna baru \\
+    \hline
+    GET  & /api/items & Daftar barang (paginated, searchable) \\
+    \hline
+    GET  & /api/items/:id & Detail satu barang \\
+    \hline
+    POST & /api/items & Tambah barang (multipart/form-data) \\
+    \hline
+    PUT  & /api/items/:id & Ubah barang \\
+    \hline
+    DELETE & /api/items/:id & Hapus barang \\
+    \hline
+    GET  & /api/categories & Daftar kategori \\
+    \hline
+    POST & /api/categories & Tambah kategori \\
+    \hline
+    PUT  & /api/categories/:id & Ubah kategori \\
+    \hline
+    DELETE & /api/categories/:id & Hapus kategori \\
+    \hline
+    GET  & /api/loans & Daftar peminjaman \\
+    \hline
+    POST & /api/loans & Buat peminjaman \\
+    \hline
+    PUT  & /api/loans/:id/return & Kembalikan barang \\
+    \hline
+    GET  & /api/transactions & Riwayat transaksi \\
+    \hline
+    GET  & /api/notifications & Daftar notifikasi \\
+    \hline
+    PUT  & /api/notifications/:id/read & Tandai sudah dibaca \\
+    \hline
+    GET  & /api/reports/dashboard & Statistik dashboard \\
+    \hline
+    GET  & /api/reports/stock & Laporan stok \\
+    \hline
+    GET  & /api/reports/transactions & Laporan transaksi \\
+    \hline
+    GET  & /api/reports/loans & Laporan peminjaman \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\end{document}

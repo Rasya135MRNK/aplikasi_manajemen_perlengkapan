@@ -32,6 +32,7 @@ async function checkLowStock() {
 
         await Notification.create({
           itemId: item.id,
+          userId: user.id,
           type: 'low_stock',
           message: `Stok ${item.name} menipis (${item.stock}/${item.minStock})`,
           recipient: user.phone,
@@ -70,6 +71,7 @@ async function checkOverdueLoans() {
 
         await Notification.create({
           itemId: loan.itemId,
+          userId: user.id,
           type: 'overdue_loan',
           message: `Peminjaman ${loan.Item.name} oleh ${loan.borrowerName} terlambat`,
           recipient: user.phone,

@@ -5,9 +5,7 @@ const authenticate = async (req, res, next) => {
     const header = req.headers.authorization;
 
     if (!header || !header.startsWith('Bearer ')) {
-      req.user = await User.findOne({ where: { isActive: true } });
-      if (!req.user) return res.status(401).json({ error: 'No active user found' });
-      return next();
+      return res.status(401).json({ error: 'Authentication required' });
     }
 
     const token = header.split(' ')[1];

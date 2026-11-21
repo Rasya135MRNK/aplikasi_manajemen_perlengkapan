@@ -48,7 +48,7 @@ exports.show = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    const { name, sku, categoryId, description, stock, minStock, unit } = req.body;
+    const { name, categoryId, description, stock, minStock, unit } = req.body;
     if (!name || !categoryId) {
       return res.status(400).json({ error: 'Name and category are required' });
     }
@@ -58,7 +58,6 @@ exports.create = async (req, res) => {
 
     const item = await Item.create({
       name,
-      sku,
       categoryId: parseInt(categoryId),
       description,
       stock: stock || 0,
@@ -81,11 +80,10 @@ exports.update = async (req, res) => {
     const item = await Item.findByPk(req.params.id);
     if (!item) return res.status(404).json({ error: 'Item not found' });
 
-    const { name, sku, categoryId, description, stock, minStock, unit } = req.body;
+    const { name, categoryId, description, stock, minStock, unit } = req.body;
 
     const updateData = {};
     if (name) updateData.name = name;
-    if (sku !== undefined) updateData.sku = sku;
     if (categoryId) updateData.categoryId = parseInt(categoryId);
     if (description !== undefined) updateData.description = description;
     if (stock !== undefined) updateData.stock = parseInt(stock);

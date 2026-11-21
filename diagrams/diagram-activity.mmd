@@ -7,12 +7,14 @@ flowchart TD
     D --> E[Tercatat transaksi check_out]
     E --> F[Peminjaman berstatus dipinjam]
     F --> G{Barang dikembalikan?}
-    G -- Belum & melewati jatuh tempo --> H1[Sistem kirim notifikasi WA: terlambat]
-    H1 --> G
-    G -- Ya --> H2{Melewati jatuh tempo?}
-    H2 -- Ya --> I1[Status: terlambat]
-    H2 -- Tidak --> I2[Status: dikembalikan]
+    G -- Ya --> H{Melewati jatuh tempo?}
+    H -- Ya --> I1[Status: terlambat]
+    H -- Tidak --> I2[Status: dikembalikan]
     I1 --> J[Stok barang bertambah]
     I2 --> J
     J --> K[Tercatat transaksi check_in]
     K --> END2([Selesai])
+    G -- Belum & lewat jatuh tempo --> L1[Sistem kirim notifikasi WA: terlambat]
+    L1 --> F
+    G -- Belum & belum lewat jatuh tempo --> L2[Tunggu pengembalian]
+    L2 --> F

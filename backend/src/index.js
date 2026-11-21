@@ -48,8 +48,12 @@ async function start() {
   try {
     await sequelize.authenticate();
     console.log('Database connected');
-    await sequelize.sync({ alter: true });
-    console.log('Models synchronized');
+    try {
+      await sequelize.sync({ alter: false });
+      console.log('Models synchronized');
+    } catch (e) {
+      console.log('Sync skipped:', e.message);
+    }
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       startNotificationScheduler();

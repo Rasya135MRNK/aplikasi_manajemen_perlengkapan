@@ -1,11 +1,32 @@
 flowchart LR
-    A[Admin] --> U1[Kelola Barang]
-    A --> U2[Kelola Kategori]
-    A --> U3[Buat Peminjaman]
-    A --> U4[Proses Pengembalian]
-    A --> U5[Lihat Riwayat Peminjaman]
-    A --> U6[Lihat Laporan & Dashboard]
-    A --> U7[Tandai Notifikasi Dibaca]
+    Admin([Admin])
+    Pengguna([Pengguna])
 
-    System((Sistem)) --> S1[Mengirim Notifikasi WA: Stok Menipis]
-    System --> S2[Mengirim Notifikasi WA: Peminjaman Terlambat]
+    subgraph Sistem["Sistem Manajemen Perlengkapan"]
+        UC1(["Login"])
+        UC2(["Kelola Barang"])
+        UC3(["Kelola Kategori"])
+        UC4(["Buat Peminjaman"])
+        UC5(["Proses Pengembalian"])
+        UC6(["Lihat Riwayat Peminjaman"])
+        UC7(["Lihat Dashboard & Laporan"])
+        UC8(["Kelola Notifikasi"])
+        UC9(["Terima Notifikasi WA Otomatis"])
+    end
+
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC6
+    Admin --> UC7
+    Admin --> UC8
+    Pengguna --> UC4
+    Pengguna --> UC5
+    Pengguna --> UC6
+    UC9 -. include .-> UC8
+
+    style Admin fill:#2563eb,color:#fff,stroke:#1e40af,stroke-width:2px
+    style Pengguna fill:#16a34a,color:#fff,stroke:#15803d,stroke-width:2px
+    style Sistem fill:#f1f5f9,stroke:#64748b,stroke-width:2px,stroke-dasharray:5 5
